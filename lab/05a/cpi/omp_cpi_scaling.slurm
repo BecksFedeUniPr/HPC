@@ -9,12 +9,14 @@
 ##SBATCH  --nodelist=wn21
 ##SBATCH  --exclude=wn20
 
-gcc -O2 -fopenmp  omp_cpi.c  -o  omp_cpi
+gcc-16 -O2 -fopenmp omp_cpi.c -o omp_cpi
 
-for N in 1000000000 2000000000 4000000000 
-do
-  for NT in 1 2 4  8 16 32
+(
+  for N in 1000000000 2000000000 4000000000
   do
-    ./omp_cpi -n $N -t $NT 
+    for NT in 1 2 4  8 16 32
+    do
+      ./omp_cpi -n $N -t $NT
+    done
   done
-done   >  omp_cpi_scaling.csv
+) > omp_cpi_scaling.csv 2>&1

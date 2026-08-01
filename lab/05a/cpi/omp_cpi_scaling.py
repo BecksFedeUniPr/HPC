@@ -3,7 +3,7 @@ matplotlib.use('Agg')   # Backend per PNG
 import matplotlib.pyplot as plt
 import pandas as pd
 
-df = pd.read_csv("omp_cpi_scaling.csv", names=["n","e","t","nt","host"])
+df = pd.read_csv("omp_cpi_scaling.csv", names=["n","e","t","nt","host"], skiprows=lambda x: x % 2 == 0)
 
 print(df)
 
@@ -11,9 +11,13 @@ df1=df[df["n"]==1000000000]
 df2=df[df["n"]==2000000000]
 df4=df[df["n"]==4000000000]
 
+print(df1)
+print(df2)
+print(df4)
+
 plt.subplot(2,1,1)
 
-plt.title('openMP "CPI scaling" - Roberto Alfieri 28/03/25')
+plt.title('openMP "CPI scaling" - Federico Becchi 30/07/26')
 plt.grid()
 plt.xlabel('threads')
 plt.ylabel('time')
@@ -35,5 +39,3 @@ plt.plot(range(1,30),range(1,30),'-r', label='Ideal')
 plt.legend(shadow=True,loc="best")
 
 plt.savefig('omp_cpi_scaling.png')
-
-

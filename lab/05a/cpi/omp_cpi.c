@@ -58,15 +58,15 @@ double f2 ( long int n)
  {
     long int i;
     double x, sum=0.0;
+
+    #pragma omp parallel for private(i, x) reduction(+:sum) schedule(static)
     for (i = 1; i <= n; i++)
-     {
+    {
        x = h * ((double)i - 0.5);
        sum += (1.0 / (1.0 + x*x));
-     }
-     return sum;
+    }
+    return sum;
  }
-
-
 
 /************************************************/
 

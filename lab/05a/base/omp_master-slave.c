@@ -8,6 +8,7 @@ int main(int argc, char* argv[])
 
  omp_set_nested(1); // PARALLELISMO ANNIDATO
 
+ int i;
  #pragma omp parallel private(i) num_threads(2) // CREAZIONE REGIONE PARALLELA 2 THREAD
  {
   #pragma omp sections

@@ -10,7 +10,7 @@
 ##SBATCH  --exclude=wn20
 
 
-gcc -O2 -fopenmp  omp_cpi.c  -o  omp_cpi
+gcc-16 -O2 -fopenmp omp_cpi.c -o omp_cpi
 
 ./omp_cpi -n 1000000000
 ./omp_cpi -n 1000000000 -t 1  # serial 

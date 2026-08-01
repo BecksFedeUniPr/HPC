@@ -19,10 +19,8 @@
 
 int main (int argc, char *argv[]) 
 {
-
-
 int nthreads, tid;
-  
+
 printf("Number of processors = %d\n", omp_get_num_procs());
 
 /* Fork a team of threads giving them their own copies of variables */

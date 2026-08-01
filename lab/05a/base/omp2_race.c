@@ -11,8 +11,8 @@ int tid, i, j=0;
  for (i = 0; i < 1000000; i++)
  {
     // uncoment the following line
-    #pragma omp critical 
-        j++; /* race! */
+    //#pragma omp critical 
+    j++; /* race! */
  }
  printf("ran %d\n", tid);
 }
