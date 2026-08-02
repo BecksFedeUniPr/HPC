@@ -1,0 +1,8 @@
+
+================================================================================
+Se posso fare ~1.7×10¹³ operazioni modulo in 24 ore
+E ogni blocco di k-bit richiede 2^(k-1) operazioni
+Allora: 2^(k-1) ≤ 1.7×10¹³
+
+k-1 ≤ log₂(1.7×10¹³) ≈ 43.6
+k ≤ 44.6  ⟹  k_max ≈ 44-45 bit
