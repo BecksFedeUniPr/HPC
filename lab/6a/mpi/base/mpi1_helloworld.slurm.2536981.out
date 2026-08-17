@@ -1,0 +1,10 @@
+module
+#SLURM_JOB_NODELIST      : wn[20,99]
+#SLURM_NNODES            : 2
+#SLURM_NTASKS            : 4
+#SLURM_JOB_CPUS_PER_NODE : 2(x2)
+Hello from task 0 on wn20!
+Hello from task 1 on wn20!
+Hello from task 2 on wn99!
+MASTER: Number of MPI tasks is: 4
+Hello from task 3 on wn99!

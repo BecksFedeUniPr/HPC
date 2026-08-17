@@ -35,8 +35,6 @@ if (mpi_rank == 0)
    {for (i=0; i < vsize ; i++) printf ("%d ", *(Vector+i));
      printf("\n"); }
 
-
-
 MPI_Scatter(Vector, LSIZE, MPI_INT, localVector, LSIZE, MPI_INT,  0, MPI_COMM_WORLD);   
 
 if (mpi_rank == 0) 
@@ -44,7 +42,7 @@ if (mpi_rank == 0)
 
 for (i=0; i < LSIZE ; i++) *(localVector+i)+=1 ; // ogni task incrementa gli interi ricevuti
 
-MPI_Gather (localVector, LSIZE, MPI_INT, Vector, LSIZE, MPI_INT,  0, MPI_COMM_WORLD);   
+MPI_Gather(localVector, LSIZE, MPI_INT, Vector, LSIZE, MPI_INT,  0, MPI_COMM_WORLD);   
 
  if (mpi_rank == 0)  
    {for (i=0; i < vsize ; i++) printf ("%d ", *(Vector+i));

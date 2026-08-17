@@ -10,7 +10,7 @@ __global__ void mykernel()
 int main(void)  {
 
    int h_cvar=5;
-   cudaMemcpyToSymbol(d_cvar, &h_cvar, sizeof(int));  //
+   cudaMemcpyToSymbol(d_cvar, &h_cvar, sizeof(int));  //copia il simbolo dalla memoria ram alla memoria della schea video globale
    mykernel<<<2,128>>>(); 
    cudaDeviceSynchronize();
    return  0;

@@ -1,0 +1,5 @@
+max_check = 2^64
+Numero di controlli ≈ max_check / 2 = 2,15 × 10⁹
+grid_dim = 2, block_dim = 32
+Tempo ≈ (2,15 × 10^9 it) × (30 cicli) / (1,5 × 10^9 cicli/s)
+modulo 64 bit

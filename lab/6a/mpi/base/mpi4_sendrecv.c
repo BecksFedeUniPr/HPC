@@ -23,11 +23,11 @@ int main(int argc, char **argv)
 //  MPI_Recv(&recv_buf,  1, MPI_INT, prev, 666, MPI_COMM_WORLD, &status);
 //  MPI_Wait(&request, &status);
 
-    MPI_Sendrecv(&send_buf, 1, MPI_INT, next, 666, 
+   MPI_Sendrecv(&send_buf, 1, MPI_INT, next, 666, 
               &recv_buf, 1, MPI_INT, prev, 666, MPI_COMM_WORLD, &status);
 
   printf("Process %d/%d receives %d from process %d\n", MPIrank, MPIsize, recv_buf, status.MPI_SOURCE);
 
- MPI_Finalize();
+   MPI_Finalize();
  return 0;
 }

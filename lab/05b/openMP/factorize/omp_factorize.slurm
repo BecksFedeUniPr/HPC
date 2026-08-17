@@ -4,7 +4,7 @@
 #SBATCH --qos=cpu_guest
 #SBATCH --output=%x.%j.out
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
+#SBATCH --cpus-per-task=8
 #SBATCH --time=0-24:00:00
 
 #per generare un modulo da 68 bit:
@@ -16,6 +16,10 @@ if [ -n "$SLURM_JOBID" ]; then
   module load gnu8
 fi
 
-gcc -O2 omp_factorize.c -o omp_factorize -lcrypto  -lm  -fopenmp
+gcc-16 -O2 omp_factorize.c -o omp_factorize -lcrypto  -lm  -fopenmp
 
-./omp_factorize -m $Modulus -a 8   > "$Modulus".txt
+THREADS=(1 2 4 8)
+
+for t in "${THREADS[@]}"; do
+  ./omp_factorize -m "$Modulus" -a 8 -t "$t" > "${Modulus}_t${t}.txt"
+done

@@ -27,7 +27,7 @@ int main (int argc, char *argv[])
               &recv_buf, 1, MPI_INT, prev, 666, MPI_COMM_WORLD, &status);
 
   sum += recv_buf;
-  send_buf= recv_buf; 
+  send_buf= recv_buf;
   }
  printf ("Rank %d - Sum %d\n", MPIrank, sum);
  MPI_Finalize();

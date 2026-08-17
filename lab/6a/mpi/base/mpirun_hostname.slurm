@@ -15,8 +15,6 @@ then
  module load  gnu8 openmpi3
 fi
 
-
-
 echo  "#SLURM_JOB_NODELIST      : $SLURM_JOB_NODELIST"
 echo  "#SLURM_NNODES            : $SLURM_NNODES"
 echo  "#SLURM_NTASKS            : $SLURM_NTASKS"

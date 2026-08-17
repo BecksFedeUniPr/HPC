@@ -1,0 +1,8 @@
+#SLURM_JOB_NODELIST      : wn[20,99]
+#SLURM_NNODES            : 2
+#SLURM_NTASKS            : 4
+#SLURM_JOB_CPUS_PER_NODE : 2(x2)
+wn20
+wn99
+wn20
+wn99

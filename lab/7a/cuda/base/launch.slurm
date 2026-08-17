@@ -16,7 +16,7 @@ then
 fi
 
 nvcc cuda1_printf.cu  # in un kernel <<<10,10>>>  ogni thread stampa le proprie coordinate
-#nvcc  cuda2_sumArray.cu   # 2 vettori di float sull'host vengono copiati su GPU, sommati e copiato da GPU a host il risultato 
+nvcc  cuda2_sumArray.cu   # 2 vettori di float sull'host vengono copiati su GPU, sommati e copiato da GPU a host il risultato 
 #nvcc cuda3_matMul.cu     # 2 matrici NxN vengono copiate su GPU con 1 blocco 2D  e  moltiplicate 
 #nvcc  cuda4_riduzione_blocco.cu  # float A[16] viene copiato sulla GPU che somma elementi (riduzione somma) e torna il risultato
 #nvcc  cuda5_constant.cu   #  esempio di utilizzo della memoria constant

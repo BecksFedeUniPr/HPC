@@ -1,0 +1,94 @@
+module
+#SLURM_JOB_NODELIST      : wn[20-21]
+#SLURM_NNODES            : 2
+#SLURM_NTASKS            : 4
+#SLURM_JOB_CPUS_PER_NODE : 2(x2)
+Task 1/4 domain 128  
+Task 0/4 domain 128  
+Task 2/4 domain 128  
+Task 3/4 domain 128  
+Task 2/4 MPI_Irecv started 
+Task 3/4 MPI_Irecv started 
+Task 1/4 MPI_Irecv started 
+Task 0/4 MPI_Irecv started 
+task 1  processing  1 
+task 0  processing  0 
+task 2  processing  2 
+task 3  processing  3 
+task 1  processing  5 
+task 0  processing  4 
+task 2  processing  6 
+task 3  processing  7 
+task 0  processing  8 
+task 1  processing  9 
+task 3  processing  11 
+task 2  processing  10 
+task 0  processing  12 
+task 1  processing  13 
+task 3  processing  15 
+task 2  processing  14 
+task 0  processing  16 
+task 1  processing  17 
+task 3  processing  19 
+task 2  processing  18 
+task 0  processing  20 
+task 1  processing  21 
+task 3  processing  23 
+task 2  processing  22 
+task 0  processing  24 
+task 1  processing  25 
+task 3  processing  27 
+task 2  processing  26 
+task 0  processing  28 
+task 1  processing  29 
+task 3  processing  31 
+task 2  processing  30 
+task 0  processing  32 
+task 1  processing  33 
+task 3  processing  35 
+task 2  processing  34 
+task 0  processing  36 
+task 1  processing  37 
+task 3  processing  39 
+task 2  processing  38 
+task 0  processing  40 
+task 1  processing  41 
+task 3  processing  43 
+task 2  processing  42 
+task 0  processing  44 
+task 1  processing  45 
+task 3  processing  47 
+task 2  processing  46 
+task 0  processing  48 
+task 1  processing  49 
+task 3  processing  51 
+task 2  processing  50 
+task 0  processing  52 
+task 1  processing  53 
+task 3  processing  55 
+task 2  processing  54 
+task 0  processing  56 
+task 1  processing  57 
+task 3  processing  59 
+task 2  processing  58 
+task 0  processing  60 
+task 1  processing  61 
+task 3  processing  63 
+task 2  processing  62 
+task 0  processing  64 
+task 1  processing  65 
+task 3  processing  67 
+task 2  processing  66 
+task 0  processing  68 
+task 1  processing  69 
+task 3  processing  71 
+task 2  processing  70 
+task 0  processing  72 
+task 1  processing  73 
+task 3  processing  75 
+task 2  processing  74 
+Task 2 found 74  
+Task 0/4 - RECEIVED 74 from 2, exiting 
+Task 1/4 - RECEIVED 74 from 2, exiting 
+Task 3/4 - RECEIVED 74 from 2, exiting 
+Task 2/4 - RECEIVED 74 from 2, exiting 

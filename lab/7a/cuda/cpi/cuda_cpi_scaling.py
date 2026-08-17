@@ -9,7 +9,7 @@ dfS = pd.read_csv("cuda_cpi_shared.csv",comment="#", names=["par", "N", "gridDim
 
 print (dfG)
 
-plt.title('CUDA "CPI scaling" - Roberto Alfieri 24/04/26')
+plt.title('CUDA "CPI scaling" - Federico Becchi 27/08/26')
 plt.grid()
 plt.xlabel('blockDim')
 plt.ylabel('time')

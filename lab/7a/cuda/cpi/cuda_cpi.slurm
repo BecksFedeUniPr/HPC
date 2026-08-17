@@ -17,13 +17,11 @@ then
  echo "#CUDA_VISIBLE_DEVICES : $CUDA_VISIBLE_DEVICES"
 fi
 
-
 threadsPerBlock=1024
 nblocks=10240
 
-nvcc cuda_cpi_global.cu -o cuda_cpi_global 
+nvcc cuda_cpi_global.cu -o cuda_cpi_global
 ./cuda_cpi_global  -b $nblocks -t $threadsPerBlock
 
 nvcc cuda_cpi_shared.cu -o cuda_cpi_shared
 ./cuda_cpi_shared  -b $nblocks -t $threadsPerBlock
-

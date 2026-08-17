@@ -17,10 +17,15 @@ __global__ void kernel() {
  __syncthreads(); 
 
  printf("Block %d thread %d entering sync-Blocks \n ", blockIdx.x, threadIdx.x); 
- if (threadIdx.x == 0) {int old; old=atomicSub(&lock,1); printf("Block:%d-oldLock:%d \n ", blockIdx.x, old); }
+ if (threadIdx.x == 0) {
+    int old; 
+    old=atomicSub(&lock,1); 
+    printf("Block:%d-oldLock:%d \n ", 
+        blockIdx.x, old); 
+ }
  while (lock) {}
  printf("Block %d thread %d exiting sync-Blocks\n", blockIdx.x, threadIdx.x); 
- }
+}
 
 
 int main(){

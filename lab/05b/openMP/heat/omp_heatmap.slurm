@@ -10,5 +10,3 @@
 gcc -fopenmp -O2 omp_heat.c -o omp_heat
 
 ./omp_heat -r 1000 -c 1000      > heatmap.txt
-
-

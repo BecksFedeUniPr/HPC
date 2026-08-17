@@ -6,7 +6,7 @@
 #include "mpi.h"
 
 int main (int argc, char *argv[]) {
- MPI_Status status;
+MPI_Status status;
  int i, mpi_rank, mpi_size, reduction=0, received;
 
 

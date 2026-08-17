@@ -23,7 +23,7 @@ int generate_modulus (int);
 BIGNUM  *M, *F, *ZERO,  *ONE, *TWO, *BLOCK_DIM_SIZE, *BLOCK_DIM_BIT ;
 BN_CTX *ctx;
 int block_idx=0, found=0, skip=0;
-unsigned long int  modulus_bit, prime_bit, block_addr_bit,  block_addr_size ,  block_dim_bit , block_dim_size , block_addr_start; 
+unsigned long int  modulus_bit, prime_bit, block_addr_bit,  block_addr_size ,  block_dim_bit , block_dim_size , block_addr_start;
 char m[256]="";  // modulus
 int nt=0;        // number of threads
 
@@ -32,7 +32,6 @@ int main(int argc, char *argv[])
 
     M = BN_new();     // module = p x q
     F = BN_new();     // found number
-swqa
     ZERO           = BN_new();  //  0
     BN_set_word(ZERO,0);
     ONE            = BN_new();  //  1
@@ -46,7 +45,9 @@ swqa
 
     options(argc, argv);
 
-   if (!strcmp(m,""))  strcpy(m, "B81915BC0A2222F4B");  
+    strncpy(m, "B81915BC0A2222F4B", sizeof(m)-1);
+    m[sizeof(m)-1] = '\0';
+
    if (nt) omp_set_num_threads(nt);
 
     modulus_bit     = strlen(m)*4;
@@ -68,18 +69,14 @@ swqa
     printf(" %lu bits - prime: address %lu bit, block %lu bit,  num_threads %d\n\n", modulus_bit, block_addr_bit, block_dim_bit, omp_get_max_threads() );
     fflush(stdout);
 
-    double t1,t2;
+    double t1,t2, tstart=omp_get_wtime();
 
     #pragma omp parallel for schedule(dynamic) shared(found, F, M, block_addr_size) private(t1, t2)
     for (block_idx=block_addr_size-1; block_idx > -1 ; block_idx--)
          {
          #pragma omp flush(found)
          if (found)   continue;
-         printf("thread %d  processing block %d\n", omp_get_thread_num(), block_idx);
-         t1=omp_get_wtime();
          int result=block_factorize (block_idx);
-         t2=omp_get_wtime();
-         printf("thread %d  processed block %d in %.1f sec. with result %d \n", omp_get_thread_num(), block_idx, t2-t1, result);
 
          if (result) {
              #pragma omp critical
@@ -90,6 +87,7 @@ swqa
              }
          }
         }
+    double tend=omp_get_wtime();
     printf("FOUND: ");
     BN_print_fp(stdout,F);
     printf("\n");
@@ -119,13 +117,13 @@ int block_factorize (unsigned long int block_addr)
               BN_sub(Y,Y,TWO);                             // y = y - 2
               BLOCK_IDX=BN_dup(X);
 
-              while ( BN_cmp(BLOCK_IDX,Y))
+              while (BN_cmp(BLOCK_IDX,Y))
                 {
                 BN_add(BLOCK_IDX,BLOCK_IDX,TWO);
                 BN_mod(R,M,BLOCK_IDX, ctx2);
-                if ( BN_is_zero(R) )
+                if (BN_is_zero(R))
                   {
-                    #pragma omp critical
+                    #pragma omp critical // blocca due thread dall'accedere alla stessa area parallela
                     {
                         F=BN_dup(BLOCK_IDX);
                     }

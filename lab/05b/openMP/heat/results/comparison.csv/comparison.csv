@@ -1,1 +1,0 @@
-size,threads,baseline_time_s,single_region_time_s,affinity_time_s,sr_speedup_vs_baseline,aff_speedup_vs_baseline,sr_improvement_pct,aff_improvement_pct

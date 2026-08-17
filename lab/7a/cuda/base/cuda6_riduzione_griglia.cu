@@ -46,9 +46,7 @@ if (  threadIdx.x == 0 )        // sincronismo tra blocchi
 
    }
  }
-
-
-
+ 
  float a[N];
  float *a_d;
 

@@ -5,7 +5,7 @@
 
 #define BILLION  1000000000L;
 
-void options(int argc, char * argv[]) ;
+void options(int argc, char * argv[]);
 
 int n=500000000;           // default intervalli
 int nblocks=128;           // default numero blocchi
@@ -28,10 +28,10 @@ __global__ void add( float *res2 ) {
     __syncthreads();
     while (i != 0) {
    	 if (threadIdx.x < i)
-	 res2[tid] += res2[tid + i];
+            res2[tid] += res2[tid + i];
 	 __syncthreads();
 	 i /= 2;
-         }
+      }
 }
 
 /************************************************/
@@ -63,23 +63,24 @@ int main(int argc, char **argv ) {
 
     clock_gettime( CLOCK_REALTIME ,          &t4 ) ;
 
-    wtime = (double) ( t4.tv_sec  - t1.tv_sec )
-          + (double) ( t4.tv_nsec - t1.tv_nsec )
+    wtime = (double) ( t4.tv_sec  - t1.tv_sec)
+          + (double) ( t4.tv_nsec - t1.tv_nsec)
             / BILLION;
 
-    mtime = (double) ( t3.tv_sec  - t2.tv_sec )
-          + (double) ( t3.tv_nsec - t2.tv_nsec )
+    mtime = (double) ( t3.tv_sec  - t2.tv_sec)
+          + (double) ( t3.tv_nsec - t2.tv_nsec)
             / BILLION;
 
-    ktime = (double)  ( t2.tv_sec  - t1.tv_sec )
-           + (double) ( t2.tv_nsec - t1.tv_nsec )
+    ktime = (double)  ( t2.tv_sec  - t1.tv_sec)
+           + (double) ( t2.tv_nsec - t1.tv_nsec)
             / BILLION;
 
     fprintf(stderr,"#intervals blocks pi error wtime(s) mtime(s) ktime(s) \n");
     fprintf(stderr,"CUDA, %d, %d, %d, %.10f, %.10e, %.4f,  %.4f, %.4f \n", 
           n, nblocks, threadsPerBlock, total2,  fabs(total2 - PI), wtime, mtime, ktime);
 
-    cudaFree( dev_res2 );
+    cudaFree(dev_res2);
+    free(res2);
 
     return 0;
 }
