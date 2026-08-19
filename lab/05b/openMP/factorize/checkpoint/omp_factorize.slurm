@@ -1,5 +1,6 @@
 #!/bin/bash
 
+set -x  # Print all commands
 #SBATCH --partition=cpu_guest
 #SBATCH --qos=cpu_guest
 #SBATCH --output=%x.%j.out
@@ -16,10 +17,10 @@ if [ -n "$SLURM_JOBID" ]; then
   module load gnu8
 fi
 
-gcc-16 -O2 omp_factorize.c -o omp_factorize -lcrypto  -lm  -fopenmp
+gcc-16 -O2 omp_factorize_checkpoint.c -o omp_factorize_checkpoint -lcrypto  -lm  -fopenmp
 
 THREADS=(1 2 4 8)
 
 for t in "${THREADS[@]}"; do
-  ./omp_factorize -m "$Modulus" -a 8 -t "$t" > "${Modulus}_t${t}.txt"
+  ./omp_factorize_checkpoint -m "$Modulus" -a 8 -t "$t" > "${Modulus}_t${t}.txt"
 done

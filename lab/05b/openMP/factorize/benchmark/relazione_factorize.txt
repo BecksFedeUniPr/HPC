@@ -1,0 +1,1 @@
+prendere il numero di core disponibili facciamo 4 
