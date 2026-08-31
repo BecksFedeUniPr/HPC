@@ -26,7 +26,7 @@ int main()
 
     add_gpu<<<2, 32>>>(d_A, b);
 
-    cudaDeviceSynchronize(); // forza la cpu ad aspettare 
+    cudaDeviceSynchronize();
 
     cudaMemcpy(h_A, d_A, size, cudaMemcpyDeviceToHost);
 

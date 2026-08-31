@@ -2,10 +2,7 @@
 
 __global__ void race_atomic(int* d_out)
 {
-    // Usa atomicAdd direttamente su global memory
-    // (atomic su shared memory non funziona su tutte le GPU)
-    //atomicAdd(d_out, threadIdx.x);
-    *d_out = 123;
+    atomicAdd(d_out, threadIdx.x);
 }
 
 int main()
@@ -27,5 +24,6 @@ int main()
 
     return 0;
 }
+
 
 

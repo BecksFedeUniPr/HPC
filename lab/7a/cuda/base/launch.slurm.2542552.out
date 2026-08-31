@@ -1,0 +1,8 @@
+module
+#SLURM_JOB_NODELIST   : wn41
+#CUDA_VISIBLE_DEVICES : 0
+/var/spool/slurm/slurmd/job2542552/slurm_script: line 27: 23991 Segmentation fault      (core dumped) ./a.out
+
+real	0m0.128s
+user	0m0.002s
+sys	0m0.004s

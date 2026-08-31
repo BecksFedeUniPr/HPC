@@ -44,7 +44,6 @@ PRIME_BITS = MODULUS_BITS // 2
 max_block_addr_bits = PRIME_BITS - int(max_bits)
 max_blocks = 2 ** max_block_addr_bits
 
-
 for bits, measured_time in data:
     predicted_time = poly(bits)
     error = abs(predicted_time - measured_time) / measured_time * 100

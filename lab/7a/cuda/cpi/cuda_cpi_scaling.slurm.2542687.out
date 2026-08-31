@@ -1,0 +1,5 @@
+module
+#SLURM_JOB_NODELIST   : wn41
+#CUDA_VISIBLE_DEVICES : 0
+rm: cannot remove ‘cuda_cpi_shared.csv’: No such file or directory
+rm: cannot remove ‘cuda_cpi_global.csv’: No such file or directory

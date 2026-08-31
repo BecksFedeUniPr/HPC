@@ -1,0 +1,13 @@
+module
+#SLURM_JOB_NODELIST   : wn41
+#CUDA_VISIBLE_DEVICES : 0
+cuda6_riduzione_griglia.cu(60): error: expected a ")"
+  void benchmark_and_save(float *a_d, int GSIZE, int 16777216) {
+                                                     ^
+
+1 error detected in the compilation of "cuda6_riduzione_griglia.cu".
+/var/spool/slurm/slurmd/job2542551/slurm_script: line 27: ./a.out: No such file or directory
+
+real	0m0.001s
+user	0m0.001s
+sys	0m0.000s

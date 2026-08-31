@@ -68,3 +68,5 @@ cudaFree(A_d);
 cudaFree(B_d); 
 cudaFree(C_d); 
 }
+
+

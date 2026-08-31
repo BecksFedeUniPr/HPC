@@ -1,0 +1,100 @@
+Analisi del programma cuda_factorize.cu
+
+Esaminando la strategia adottata per individuare uno dei fattori del modulo M 
+sfruttando il parallelismo dei CUDA core, emerge che,
+ non potendo utilizzare la libreria BIGNUM di OpenSSL 
+ all'interno dei kernel (poiché non compatibile con l'esecuzione device-side), 
+ il programma ripiega sul tipo "unsigned long long int". 
+ Questa scelta impone però un vincolo strutturale: il modulo gestibile non può superare i 64 bit.
+
+Considerato il volume enorme di tentativi necessari per individuare i fattori, 
+il codice evita giustamente l'antipattern di assegnare un singolo test a un thread dedicato. 
+Adotta invece un meccanismo di "grid-stride loop": 
+lo stride complessivo viene calcolato moltiplicando 
+la dimensione della griglia per quella del blocco, e 
+ciascun thread parte da una posizione iniziale determinata 
+dal proprio ID globale (tid), avanzando poi a ogni iterazione di
+ un passo pari allo stride. In questo modo le risorse hardware 
+ vengono sfruttate in maniera più efficiente ed elastica.
+
+Analisi di fattibilità e possibili ottimizzazioni:
+
+Miglioramento del ciclo di trial division:
+Interruzione anticipata tramite operazioni atomiche:
+Il programma include già un meccanismo efficace basato su "atomicCAS"
+ abbinato al monitoraggio di una variabile globale condivisa, "found". 
+ Non appena un thread individua il fattore cercato, aggiorna atomicamente
+  questa variabile a 1. Gli altri thread, alla successiva iterazione del ciclo, 
+  verificano la condizione "if (found) return;" e terminano immediatamente 
+  la propria esecuzione. Si tratta di una soluzione ottimale nel contesto CUDA, 
+  poiché evita computazioni superflue dopo il raggiungimento dell'obiettivo, 
+  minimizzando al contempo l'overhead introdotto dalla sezione critica.
+
+
+  Analisi del programma cuda_heat.cu
+I risultati raccolti mostrano una tendenza chiara: mantenendo fissa la dimensione della matrice (ad esempio 2048x2048), 
+man mano che la dimensione del blocco cresce da 4x4 a 32x32, il tempo di esecuzione diminuisce in modo netto
+Questa riduzione è dovuta al fatto che blocchi di dimensioni maggiori consentono un migliore sfruttamento (saturazione) degli Streaming Multiprocessor della GPU e 
+favoriscono un accesso più efficiente alla memoria globale, grazie al meccanismo del memory coalescing.
+
+
+Impiego della memoria shared e/o constant
+
+Considero l'adozione della memoria shared una scelta sia efficace sia realizzabile per questo tipo di algoritmo.
+ Nel metodo di Jacobi, ciascun thread necessita dei valori dei quattro elementi adiacenti (superiore, inferiore, destro e sinistro). 
+ Precaricando la porzione di matrice interessata nella memoria shared del blocco, è possibile evitare accessi ripetuti alla memoria globale del device, 
+ alleggerendo così in maniera significativa il collo di bottiglia legato alla banda passante della memoria.
+
+La matrice delle temperature fisse (D_T_const), essendo soltanto letta e mai aggiornata durante l'esecuzione,
+ si presta bene a essere allocata nella memoria constant. 
+ In questo modo si sfrutta la cache costante dell'hardware.
+
+Esecuzione di un unico kernel per l'intero ciclo di iterazioni
+
+Attualmente il controllo delle iterazioni è gestito lato CPU, 
+che invoca il kernel Jacobi_Iterator_GPU a ogni singolo passo, generando un overhead di lancio non irrilevante.
+
+Portando l'intero ciclo di iterazioni tramite un solo kernel, 
+tale overhead verrebbe eliminato del tutto. Emerge tuttavia una criticità realizzativa: 
+l'algoritmo necessita di una sincronizzazione globale tra tutti gli elementi a ogni passo 
+di iterazione.
+ Dato che in CUDA la funzione __syncthreads() opera esclusivamente entro i confini di 
+ un singolo blocco, 
+ per realizzare questa soluzione sarebbe necessario ricorrere alle
+per sincronizzare 
+ l'intera griglia — 
+ soluzione che, però, vincolerebbe la dimensione massima 
+ della griglia a quella effettivamente supportata dall'hardware 
+ disponibile.
+
+
+Le due configurazioni
+1x2  2 processi MPI che condividono la stessa GPU fisica (
+2x1 2 nodi , ogni rank ha una GPU dedicata, ma la comunicazione MPI passa in rete tra i nodi.
+Il risultato è controintuitivo: la configurazione 1x2 (stesso nodo) è  più lenta della 2x1 (due nodi separati), in ogni fase.
+m
+
+	1x2 (GPU condivisa, stesso nodo)	2x1 (GPU dedicata, 2 nodi)
+copy_send<<<>>>	0.02	0.002
+MPI_Sendrecv	0.06	0.01
+cudaMemcpy 	0.17	0.06
+Globale	0.23	0.06
+
+cudaMemcpyl 
+le copie memoria dei due rank si serializzano sui motori di copia della stessa GPU,
+ mentre nel job 2x1 ogni rank ha l'intera GPU per sé.
+
+la contesa sulla GPU condivisa (1 GPU per 2 processi) è il vero collo di bottiglia, 
+molto più impattante della latenza di rete inter-nodo. Usare una GPU dedicata per processo
+ anche a costo di comunicare via rete tra nodi diversi, 
+ è nettamente più efficiente che far condividere l'unica GPU disponibile a due rank sullo stesso nodo.
+
+MPI_Sendrecv
+qui la differenza è ancora più marcata: nel 2-1 è stabile e simmetrico nonostante passi in rete tra due nodi), 
+mentre nel 1x2 è più alto e fortemente asimmetrico .Questo suggerisce che uno dei due processi arriva alla MPI_Sendrecv 
+dovendo aspettare che la GPU condivisa finisca di servire l'altro rank 
+quindi il tempo "MPI" in realtà assorbe anche latenza di sincronizzazione GPU, non solo comunicazione di rete.
+
+Tempo globale  0.228 mS  contro 0.064 mS : 
+la latenza di rete  tra due nodi è trascurabile rispetto al costo di far condividere 
+una singola p100 a due processi concorrenti

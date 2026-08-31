@@ -1,0 +1,50 @@
+Shared
+
+Prestazioni ottenute
+Il programma calcola pi greco con il metodo dei rettangoli (integrazione numerica), usando 1 miliardo di intervalli suddivisi tra i thread CUDA.
+Dai dati del CSV si osserva che:
+
+Il tempo  (ktime) è molto bass tende a diminuire aumentando i thread per blocco (da 128 a 512), perché la GPU sfrutta meglio le sue risorse con blocchi più grandi.
+Il tempo di memcpy (mtime) è invece enorme rispetto al kernel
+Il tempo totale (wtime) migliora leggermente passando da 128 a 256/512 thread per blocco  poi resta stabile.
+La precisione del risultato migliora nettamente aumentando i thread per blocco: l'errore scende da 8,9e-2 (128 thread) a circa 2e-3 (512 e 1024 thread), 
+probabilmente per un numero di blocchi più equilibrato nella riduzione finale fatta sulla CPU
+Il kernel di calcolo è velocissimo, ma il programma nel complesso è lento a causa del trasferimento dati.
+
+i punti critici 
+
+Trasferimento dati eccessivo: viene allocato e copiato dalla GPU alla CPU un array di n elementi (fino a 1 miliardo di float, cioè 4 GB), 
+anche se in realtà servono solo nblocks valori (i risultati parziali per blocco).
+Questo spiega perché mtime domina completamente il tempo totale.
+Riduzione fatta in memoria globale: la riduzione all'interno del kernel (il ciclo while (i != 0)) legge e scrive direttamente in memoria globale (res2[tid]),
+ che è molto più lenta della memoria condivisa (shared memory). 
+ Questo non emerge tanto nei tempi (il kernel è comunque veloce), ma è concettualmente inefficiente.
+
+possibili ottimizzazioni
+
+Copiare solo i risultati parziali per blocco: allocare un array di dimensione nblocks (non n), 
+far scrivere ad ogni blocco un solo valore finale,
+e copiare solo quell'array ridotto sulla CPU.
+Questo eliminerebbe quasi tutto il tempo di mtime.
+
+Global
+
+Prestazioni ottenute
+
+Con circa 1 miliardo di intervalli distribuiti su griglie via via più "larghe in blocchi ma strette in thread", i risultati mostrano:
+
+Tempo kernel minimo a 256 thread/blocco, poi risale leggermente a 512 e 1024. 
+Non è monotono: con 128 thread/blocco il tempo è quasi 3 peggiore del minimo.
+Tempo di memcpy scende monotonicamente semplicemente perché l'array res2 da trasferire è proporzionale al numero di blocchi.
+Wall time totale segue l'andamento del kernel time.
+
+i punti critici 
+Shared memory statica sovradimensionata: __shared__ float shr2[max_threadsPerBlock] alloca sempre 1024 elementi (4KB) per blocco,
+indipendentemente da threadsPerBlock effettivo. 
+
+possibili ottimizzazioni
+
+Utilizzo di Funzioni Atomiche per la riduzione globale:
+si potrebbe creare una variabile globale e far eseguire ad ogni blocco
+un atomicAdd alla fine dell'esecuzione del kernel.
+Così si riduce il vettore di risultato a un singola variabile.

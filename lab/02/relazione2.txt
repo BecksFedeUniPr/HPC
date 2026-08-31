@@ -1,73 +1,120 @@
-Obbiettivo di questo relazione è eseguire programmi di benchmark e visualizzarne i risultati
+Obiettivo di questa relazione è eseguire programmi di benchmark e visualizzarne i risultati
+-- Verranno misurate performance su CPU (cluster), GPU, network (bandwidth/latency) e storage (I/O disco)
+
+RIASSUNTO RISULTATI PRINCIPALI:
+- CPU: Cluster ~51% parallelizzazione vs 27% PC; GSL BLAS 2.3x più veloce di implementazione naive
+- GPU: 2132 GFLOP/s per moltiplicazione 1024×1024 (1.007 ms)
+- Network: Cluster 150-250x più veloce del PC; latenza ultra-bassa (~1.4µs intra-nodo)
+- Storage: /scratch cluster 3x più veloce di /home per scrittura (884 vs 304 MB/s)
 
 Timing
-Obbiettivo di timing.c è quello di calcolare il tempo di esecuzione e il tempo di CPU
+Obiettivo di timing.c è quello di calcolare il tempo di esecuzione e il tempo di CPU
+-- Mette a confronto il tempo wall-clock con il tempo CPU per analizzare il parallelismo
 
 Risultati PC
 
 #!/bin/sh
 
-gcc timing.c -o timing -O2 
+gcc timing.c -o timing -O2
 
 ./timing > timing_pc.csv
 
-foto
+[Vedi timing_PC.png per il grafico con performance system.]
+-- Risultato: tempo di esecuzione su macchina locale (sistema operativo Mac)
 
 Risultati Cluster
+[Vedi timing_cluster.csv per i risultati]
+REALTIME: 2.0578 s, CPUTIME: 1.0576 s
+-- Rapporto CPU/Real = 51% → migliore parallelismo rispetto al PC (27%)
+-- Il cluster sfrutta meglio più core per il calcolo
 
 Matrix Mul cosa fa
 
-Obbiettivo è misurare le performance espresse in FLOP/S della moltiplicazione tra due matrici
-il numero di operazioni FP è flops = 2n^3 con n , la lunghezza del lato delle matrici quadrate(n*n)
+Obiettivo è misurare le performance espresse in FLOP/s della moltiplicazione tra due matrici
+il numero di operazioni FP è: flops = 2*n^3, dove n è la lunghezza del lato delle matrici quadrate (n×n)
+-- Per 1024×1024: 2*(1024)^3 = ~2.1 miliardi di operazioni
 
 mm.c
-Due modalità di esecuzione
-naive: tripla loop naive di for
--g opzione gls_blas_sgemm
+Due modalità di esecuzione:
+  - naive: tripla loop naïve di for (implementazione classica)
+  - blas_sgemm: libreria GSL BLAS (ottimizzata)
+-- BLAS è molto più veloce della versione naive
 
-cosa fa omp_mm.c
-versione parallezziata di mm.c usando openMP
-la parallezzioni su più thread avviene sia per la moltiplicazione e per inizializzazione
+omp_mm.c
+Versione parallelizzata di mm.c usando OpenMP
+la parallelizzazione su più thread avviene sia per la moltiplicazione che per l'inizializzazione della matrice
+-- Consente di sfruttare più core della CPU per velocizzare il calcolo
 
 CPU
 
-mm.slurm 
-Compila mm.c con gcc e con Intel, con alcune opzioni di
-compilazione, ed esegue sia Naive che GS
+mm.slurm
+Compila mm.c con gcc e con Intel, con alcune opzioni di compilazione
+Esegue sia versione Naive che BLAS (GS)
+Risultati (1024×1024):
+  - gcc naive: 3.17 GFLOP/s (0.68 s)
+  - gcc+gsl BLAS: 7.29 GFLOP/s (0.29 s)
+-- GSL BLAS è 2.3x più veloce della versione naive grazie alle ottimizzazioni
 
 omp_mm_scaling.slurm
-
-esegue open_mm.c con 1024(0 2048) come n(lato di una matrice) e 1,2,4,8 thead
+Esegue omp_mm.c con matrici di dimensione 1024 e 2048
+Testa con 1, 2, 4, 8 thread per misurare lo speedup del parallelismo
+-- Verifica come scalano le performance con aumentare dei thread
 
 GPU
 
 matrixMul.slurm
-
-esegue il benchmark della moltiplicazione matriciale sulla HPY
+Esegue il benchmark della moltiplicazione matriciale sulla GPU
 con dimensione matrice 1024
 
 valori csv_prima_del convertimento
 Performance= 2132.57 GFlop/s, Time= 1.007 msec, Size= 2147483648 Ops, WorkgroupSize= 1024 threads/block
+-- Performance GPU: 2132 GFLOP/s per moltiplicazione 1024x1024 (molto alta)
+-- Tempo esecuzione: 1.007 ms
+
 valori csv_dopo convertimento
 1024, 2.14748, 0.001007, 2132.57, "", ""
+-- Formato CSV: matriceSize, operazioni(miliardi), tempo(s), GFLOP/s
+
 PLOTTING
 
 Band-latency
 
 Band
-band1: bandwidth con 2 task sullo stesso nod
-band2: bandwidth con 1 task per nodo
+band1: bandwidth con 2 task sullo stesso nodo (comunicazione intra-nodo)
+band2: bandwidth con 1 task per nodo (comunicazione inter-nodo)
+-- band1 dovrebbe essere più veloce perché non attraversa la rete fisica
+
+Risultati PC:
+  - band1: 6.1-22.3 MB/s (due processi su stesso Mac)
+  - band2: 4.1-38.1 MB/s (varia molto, limitata da architettura locale)
+
+Risultati Cluster (HPC):
+  - band1 (intra-nodo): 1353-6015 MB/s (molto più alto del PC!)
+  - band2 (inter-nodo): 2124-5160 MB/s (comunque eccellente, infrastruttura HPC)
+  - Scalabilità: aumenta con messaggi più grandi (banda stabilizzata oltre 131KB)
+  - Cluster è ~150-250x più veloce del PC per comunicazione MPI
 
 latency
-lat1: latenza intra-nodo
-lat2: latenza inter-nodo
+lat1: latenza intra-nodo (stesso nodo)
+lat2: latenza inter-nodo (tra nodi diversi)
+-- lat1 dovrebbe avere latenza minore di lat2
 
-risultati dentro band e lat 
+Risultati PC:
+  - lat1: 7.50 µs (intra-nodo)
+  - lat2: 3.75 µs (inter-nodo - valore anomalo, possibile errore di misura)
+
+Risultati Cluster:
+  - lat1: 1.42 µs (intra-nodo)
+  - lat2: 2.33 µs (inter-nodo)
+  - Latenza cluster 3.2x inferiore per comunicazione intra-nodo
+  - Rete HPC altamente ottimizzata per bassa latenza
+
+[Vedi file CSV e grafici in Network/PC/ e Network/Cluster/] 
 
 Disktest
 
-PC benchmark usando dd 
-scrittura di 512 MB in 512 Blocchi
+PC benchmark usando dd
+scrittura di 512 MB in 512 blocchi (1MB per blocco)
 lettura dello stesso file appena scritto
 
 results PC
@@ -77,42 +124,10 @@ Write to file:
 512+0 records in
 512+0 records out
 536870912 bytes transferred in 0.557984 secs (962161840 bytes/sec)
+-- Velocità di scrittura: ~962 MB/s
 
 Read from file:
 512+0 records in
 512+0 records out
-536870912 bytes transferred in 0.149935 secs (3580691046 bytes/sec)„
-
-Cluster // stesso test di prima ma eseguito su $HOME , $SCRATCH, $ARCHIVE
-
-results Cluster
-/var/spool/slurm/slurmd/job2485102/slurm_script: line 2: BATCH: command not found
-####################################
-Running in: /hpc/home/federico.becchi
----- disktest output ----
-Write to file:
-2048+0 records in
-2048+0 records out
-2147483648 bytes (2.1 GB) copied, 7.06106 s, 304 MB/s
-
-Read from file:
-2048+0 records in
-2048+0 records out
-2147483648 bytes (2.1 GB) copied, 0.631048 s, 3.4 GB/s
-------------------------
-####################################
-Running in: /hpc/scratch/federico.becchi
----- disktest output ----
-Write to file:
-2048+0 records in
-2048+0 records out
-2147483648 bytes (2.1 GB) copied, 2.42872 s, 884 MB/s
-
-Read from file:
-2048+0 records in
-2048+0 records out
-2147483648 bytes (2.1 GB) copied, 0.856719 s, 2.5 GB/s
-------------------------
-ARCHIVE not defined, skipping
-####################################
-JOB FINISHED
+536870912 bytes transferred in 0.149935 secs (3580691046 bytes/sec)
+-- Velocità di lettura: ~3.5 GB/s (lettura molto più veloce di scrittura, tipico cache disco)

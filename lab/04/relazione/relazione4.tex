@@ -72,22 +72,61 @@ CentOS Linux release 7.9.2009 (Core)
 
 \section{Relazione 1}
 
-I risultati per CPU e GPU si trovano nella relazione 1.
+\subsection*{Analisi del Nodo CPU}
 
-\section{Relazione 2}
+Per estrarre le caratteristiche del nodo di calcolo della CPU è stato eseguito \texttt{lsCPU.slurm}. Viene allocato il nodo \texttt{wn99}.
+
+Dall'output del comando \texttt{lsCPU} si deducono le seguenti specifiche hardware:
+
+\begin{itemize}
+  \item Modello CPU: AMD EPYC 7282 16-Core Processor
+  \item Architettura: x86\_64
+  \item Layout Core/Socket: due socket, 16 core ciascuno, quindi 32 core totali
+  \item Frequenza di Clock:
+  \begin{itemize}
+    \item Minima: 1500.00 MHz
+    \item Massima: 2800.00 MHz (2.8 GHz)
+  \end{itemize}
+  \item Architettura di Memoria NUMA: node0 gestisce i core 0-15, node1 gestisce i core 16-31
+\end{itemize}
+
+\subsubsection*{Prestazioni di picco}
+
+La formula per il calcolo dei FLOPS è:
+
+\[
+\text{FLOPS} = \text{Frequenza} \times \text{IPC (Instructions Per Cycle)}
+\]
+
+Il processore supporta istruzioni AVX2 effettuando 2 FMA (Fused Multiply-Add), che è un'operazione che permette di effettuare una moltiplicazione e un'addizione per ciclo di clock su vettori da 8 elementi FP32 (256 bit / 32 bit).
+
+Utilizzando la frequenza massima di 2.8 GHz:
+
+\[
+\text{Prestazioni di picco per core} = 2.8 \text{ GHz} \times 16 = 44.8 \text{ GFLOPS}
+\]
+
+Moltiplicando per la totalità dei core del nodo (32 core attivi):
+
+\[
+\text{Prestazioni di picco dell'intero nodo} = 44.8 \text{ GFLOPS} \times 32 = 1.433 \text{ TFLOPS}
+\]
+
+\section{Relazione 2 - Matrix Multiplication}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.7\textwidth]{matrixMul.png}
-  \caption{matrixMul.png}
+  \caption{Benchmark Matrix Multiplication}
 \end{figure}
 
 \subsection*{Considerazioni}
 
-Ci aspettano risultati migliori con le ottimizzazioni, la versione naive non utilizza nessuna parallelizzazione o istruzione SIMD (a parita' di dimensione del problema).
-Inoltre con la GPU si ottengono risultati molto piu' alti rispetto alle singole CPU.
-Questo viene spiegato dal fatto che le GPU hanno migliaia di core (CUDA cores) e il problema di moltiplicazione matriciale e' adattato a questa architettura poiche' il calcolo della matrice risultante e' indipendente dagli altri.
-Il confronto con la GPU nel PC locale non e' possibile poiche' non dispone di una GPU nvidia, e' stato quindi necessario usare l'HPC d'ateneo.
+Ci aspettiamo risultati migliori con le ottimizzazioni. La versione naive non utilizza nessuna parallelizzazione o istruzione SIMD (a parità di dimensione del problema).
+
+Inoltre, con la GPU si ottengono risultati molto più alti rispetto alle singole CPU. Questo viene spiegato dal fatto che le GPU hanno migliaia di core (CUDA cores) e il problema di moltiplicazione matriciale è adattato a questa architettura poiché il calcolo della matrice risultante è indipendente dagli altri.
+
+Il confronto con la GPU nel PC locale non è possibile poiché non dispone di una GPU NVIDIA; è stato quindi necessario usare l'HPC d'ateneo.
 
 \section{Network}
 
@@ -106,20 +145,34 @@ docker compose exec wn2 sh -c 'mkdir -p ~/.ssh && ssh-keyscan -H wn1 wn2 >> ~/.s
 
 Registrazione delle chiavi ssh nei rispettivi \texttt{known\_hosts} altrimenti \texttt{mpirun} fallisce.
 
-Esegue un test di bandwidth attraverso \texttt{mpirun}: intra-nodo e inter-nodo.
+Esegue un test di bandwidth attraverso \texttt{mpirun}: test intra-nodo (SHM) e inter-nodo.
+
+\subsection*{Latenza di rete}
+
+Il benchmark del tempo di round-trip per messaggi a differenti payload:
+
+\subsubsection*{SHM (Shared Memory)}
+
+Canale intra-nodo: quando i due processi MPI cooperano sullo stesso nodo (sia sul PC locale sia sul nodo del cluster), i dati non transitano su una rete fisica ma vengono mappati in RAM dal sistema operativo.
+
+\subsection*{Larghezza di banda}
+
+Al crescere del payload, l'efficienza della trasmissione aumenta. In configurazione a memoria condivisa (SHM), le curve stimate rispecchiano le ottime velocità di trasferimento interne dei rispettivi bus di memoria RAM.
+
+Per quanto riguarda la comunicazione, il cluster d'ateneo rimane stabile nella larghezza di banda, mentre la rete simulata interna al PC è instabile.
 
 \subsection*{Risultati PC}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.7\textwidth]{PC/band.png}
-  \caption{Network/PC/band.png}
+  \caption{Bandwidth PC}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.7\textwidth]{PC/lat.png}
-  \caption{Network/PC/lat.png}
+  \caption{Latency PC}
 \end{figure}
 
 \subsection*{Risultati Cluster}

@@ -32,9 +32,9 @@ __global__ void add( float *res2 ) {
      int i = blockDim.x/2;
      while (i != 0) {
    	 if (threadIdx.x < i)
-	    shr2[threadIdx.x] += shr2[threadIdx.x + i];
-	    __syncthreads();
-	    i /= 2;
+     shr2[threadIdx.x] += shr2[threadIdx.x + i];
+	 __syncthreads();
+	 i /= 2;
      }
 
      if (threadIdx.x==0) res2[blockIdx.x] = shr2[threadIdx.x];
@@ -54,21 +54,21 @@ int main(int argc, char **argv ) {
 
     struct timespec t1,t2,t3,t4;
     double wtime,mtime, ktime;
-    clock_gettime(CLOCK_REALTIME ,          &t1) ;
+    clock_gettime( CLOCK_REALTIME ,          &t1) ;
 
-    add<<<nblocks,threadsPerBlock>>>(dev_res2);
+    add<<<nblocks,threadsPerBlock>>>( dev_res2 );
     cudaDeviceSynchronize();
 
-    clock_gettime(CLOCK_REALTIME ,          &t2) ;
+    clock_gettime( CLOCK_REALTIME ,          &t2) ;
 
-    cudaMemcpy(res2, dev_res2, nblocks*sizeof(float), cudaMemcpyDeviceToHost ); 
+    cudaMemcpy( res2, dev_res2, nblocks*sizeof(float), cudaMemcpyDeviceToHost ); 
 
-    clock_gettime(CLOCK_REALTIME ,          &t3) ;
+    clock_gettime( CLOCK_REALTIME ,          &t3) ;
 
     float total2=0;
     for (int i=0;i<nblocks;i++)    total2+=res2[i];
 
-    clock_gettime(CLOCK_REALTIME ,          &t4) ;
+    clock_gettime( CLOCK_REALTIME ,          &t4) ;
 
     wtime = (double) ( t3.tv_sec  - t1.tv_sec )
             + (double) ( t3.tv_nsec - t1.tv_nsec )
@@ -86,7 +86,7 @@ int main(int argc, char **argv ) {
     fprintf(stderr,"CUDA, %d, %d, %d, %.10f, %.10e, %.4f,  %.4f, %.4f \n",
           n, nblocks, threadsPerBlock, total2,  fabs(total2 - PI), wtime, mtime, ktime);
 
-    cudaFree(dev_res2);
+    cudaFree( dev_res2 );
 
     return 0; 
 }
@@ -106,3 +106,4 @@ void options(int argc, char * argv[])
         }
     }
 }
+

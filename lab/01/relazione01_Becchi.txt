@@ -125,7 +125,7 @@ XXX
 nodo di calcolo:
 CPU: numero di core, frequenza di lavoro, dati su memoria e cache,
 presenza di istruzioni SIMD (AVX, AVX2, AVX512, ..) e FMA.
-[federico.becchi@ui01 deviceQuery]$ sh CPU/lsCPU.slurm
+[federico.becchi@ui01 deviceQuery]$ sbatch CPU/lsCPU.slurm
 ui01.hpc.unipr.it
 Architecture:          x86_64
 CPU op-mode(s):        32-bit, 64-bit

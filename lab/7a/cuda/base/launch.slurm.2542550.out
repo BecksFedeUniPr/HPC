@@ -1,0 +1,29 @@
+module
+#SLURM_JOB_NODELIST   : wn41
+#CUDA_VISIBLE_DEVICES : 0
+cuda6_riduzione_griglia.cu(18): error: expected a ")"
+  void benchmark_and_save(float *a_d, int GSIZE, int 16777216) {
+                                                     ^
+
+cuda6_riduzione_griglia.cu(25): error: identifier "c1" is undefined
+    c1 = 0;
+    ^
+
+cuda6_riduzione_griglia.cu(27): error: identifier "sum_atomicAdd" is undefined
+    sum_atomicAdd<<<GSIZE, 1024>>>(a_d);
+    ^
+
+cuda6_riduzione_griglia.cu(33): error: identifier "c2" is undefined
+    c2 = 0;
+    ^
+
+cuda6_riduzione_griglia.cu(35): error: identifier "sum_lock" is undefined
+    sum_lock<<<GSIZE, 1024>>>(a_d);
+    ^
+
+5 errors detected in the compilation of "cuda6_riduzione_griglia.cu".
+/var/spool/slurm/slurmd/job2542550/slurm_script: line 27: ./a.out: No such file or directory
+
+real	0m0.001s
+user	0m0.001s
+sys	0m0.000s

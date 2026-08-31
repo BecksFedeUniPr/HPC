@@ -1,5 +1,7 @@
 Calcolo PiGreco
 L'obbiettivo del programma è calcolare il pigreco , vengono utilizzati due metodi:
+
+il calcolo è parallelo poichè ogni iterazione del for è indipendente dalle altre
 f1 
 f2
 si sta utilizzando la funzione f2
@@ -16,14 +18,27 @@ gcc cpi+amdahl.c  -O2 -o cpi+amdahl -lm
 
 cpi.slurm.2510099.out  è il file di output
 
-[federico.becchi@ui01 cpi]$ cat cpi.slurm.2510099.out 
-#Inter       error       time         hostname 
- 100000000,  1.04760645e-12,  1.01459, wn23 
 #Inter       error     tp       tnp     tp1+tnp        hostname 
- 100000000,  6.33271213e-13,  0.55609,  0.10016, 0.65625, wn23 
-[federico.becchi@ui01 cpi]$
+100000000,  6.33271213e-13,  0.55609,  0.10016, 0.65625, wn23 
 
+la frazione di codice del tempo parallelizzabile è pari a 84%(0.55609 /0.65625) 
+seguendo la legge di amhdal lo speedup massimo (1/(1-NP)) = 1/(1-0.8474) = 6,55
+
+tuttavia si presuppone una errato calcolo del tempo di speedup poiche lo speedup massimo empirico è itnorno al 15%
+ come nel grafico ottenuto
 cpi+amdhal.png
+
+questo ci dice che la linea rossa rappserenta lo sppedulinea lineare , 
+all'aumentare del numero di core lo speedlineare , invece secondo hamdlal lo speedup converge asinticamente
+verso 6,55 , da cui in poi non ha più benefecio aumentare il numero di core.
+
+strategie di progettazione
+
+decomposizione del dominio 1d
+granularità fine
+Sincronizzazione: nel modello a memoria distribuita, 
+l’overhead di comuncazione è trascurabile, 
+richiedendo solo l’invio di $P-1$ messaggi da 6 byte al termine della riduzione finale.
 
 Heat
 
@@ -52,10 +67,6 @@ nx,  ny,  iter,  time,  jtime
 1024, 1024, 1000, 2.737, 2.598 
 2048, 2048, 1000, 13.909, 12.357
 
-heat_scaling.png
-
-heatmap-animation.gif
-
 heat-pg.slurm
 gcc  -O2 -pg heat.c -o heat-pg si attivano il flag pg per mettere le info di profling
 
@@ -67,6 +78,16 @@ gcc  -O2 -pg heat.c -o heat-pg si attivano il flag pg per mettere le info di pro
   0.31     19.62     0.06                             print_colormap
 
 
+Jacobi_Iterator_CPU: parallelizzabile per righe (decomposizione di dominio).
+Init_center frazione sequenziale critica che limita lo speedup 
+copy_cols   Overhead locale trascurabile, ma critico in memoria distribuita.
+
+heat_scaling.png
+
+Overhead Comunicazione
+T_{comm} = 4 \times Iter \times T_{lat} \times (N/Band)
+
+Overhead Sincronismo
 
 factorize
 
@@ -75,7 +96,6 @@ primi p (dispari) e verifica il resto della divisione Modulo/p .
 
 esecuzione di time con modulo a 68 bit di cui 8 bit di addres (2^8 blocchi disponibili) e ogni blocco ha 2^26 numeri dispari da testare 
 sbatch factorize.slurm
-
 
 Questo è il modulo usato MODULUS=B81915BC0A2222F4B
 
@@ -93,6 +113,9 @@ Si tratta di una decomposizione a blocchi continuo ove ogni blocco è un interva
 Quello applicato è un bilanciamento a grana grossa in cui un numero di blocchi eseguono la ricerca del fattore.
 la ricerca all'interno del blocco non è prevedibile e sbilanciata.
 
+La decomposizione ottimale in questo caso è monodimensionale  applicata al ciclo for principale che itera sugli indirizzi dei blocchi.
+Granularità: si preferisce una decomposizione a grana fine per distrubuire i blocchi di piccola dimensione.
+
 
 2. Legge di Amdahl applicata a questo problema
 
@@ -107,12 +130,15 @@ L'overhead è trascurabile della parti seriali tuttavia una parallelizzazione no
 3. Overhead: memoria condivisa vs distribuita
 
 Memoria Condivisa
-Overhead si ottiene nella sincronizzazione nell'accesso alle variabili condivise M,F
+Overhead si ottiene nella sincronizzazione nell'accesso alle variabili condivise M,F , che è basso comunque.
+Quando un thread imposta dound a trovato , gli altri thread devono accorgersi che il fattore found è stato trovato.
+
+
 Invece il load balancing si può ottenere con uno scheduling dinamico ovvero appena un thread finisce
 l'esecuzione del suo jb può essere assegnato ad un blocco non ancora processato.
 
 Memoria distruibita
-Non si pone il problema di racecondition sul'accesso a M,F.
+Non si pone il problema di race condition sul'accesso a M,F.
 Si ottiene un overhead di comunicazione quando un task si ferma e notifica agli trovato.
 Questo comporta che ogni job periodicamente dovrà controllare la recezione dell messaggio finito
 per poi ritornare alla ricerca del fattore.

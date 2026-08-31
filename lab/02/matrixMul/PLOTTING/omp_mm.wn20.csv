@@ -1,0 +1,8 @@
+#N  gflop  time(s)  GFLOPS   Hostname   Comment nthreads 
+ 1024,  2.15,  1.19,   1.80, wn20, wn20-1,  1
+#N  gflop  time(s)  GFLOPS   Hostname   Comment nthreads 
+ 1024,  2.15,  0.65,   3.31, wn20, wn20-2,  2
+#N  gflop  time(s)  GFLOPS   Hostname   Comment nthreads 
+ 1024,  2.15,  0.35,   6.13, wn20, wn20-4,  4
+#N  gflop  time(s)  GFLOPS   Hostname   Comment nthreads 
+ 1024,  2.15,  0.16,   13.13, wn20, wn20-8,  8

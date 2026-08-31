@@ -2,8 +2,8 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt 
 
-tnp= 0.15294
-tp = 0.10083
+tnp = 0.10083
+tp  = 0.55609
 
 Qp=int(100*tp/(tp+tnp))
 etichetta="Amdahl  %d%% parallelizzabile " % (Qp)

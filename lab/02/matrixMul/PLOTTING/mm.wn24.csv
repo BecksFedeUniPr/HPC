@@ -1,0 +1,16 @@
+# N  gflop  tempo(s)  GFLOP/s  Hostname   Comment  
+1024, 2.15,  1.13,   1.89,  wn24, gcc-wn24 
+# N  gflop  tempo(s)  GFLOP/s  Hostname   Comment  
+1024, 2.15,  0.09,   23.75,  wn24, gcc+gsl-wn24 
+#N  gflop  time(s)  GFLOPS   Hostname   Comment nthreads 
+ 1024,  2.15,  0.10,   21.68, wn24, gcc+omp-wn24,  16
+# N  gflop  tempo(s)  GFLOP/s  Hostname   Comment  
+1024, 2.15,  1.11,   1.93,  wn24, icc-wn24 
+# N  gflop  tempo(s)  GFLOP/s  Hostname   Comment  
+1024, 2.15,  0.07,   28.85,  wn24, icc+gsl-wn24 
+#N  gflop  time(s)  GFLOPS   Hostname   Comment nthreads 
+ 1024,  2.15,  0.02,   127.57, wn24, icc+omp-wn24,  16
+# N  gflop  tempo(s)  GFLOP/s  Hostname   Comment  
+1024, 2.15,  0.19,   11.53,  wn24, icc+avx-wn24 
+# N  gflop  tempo(s)  GFLOP/s  Hostname   Comment  
+1024, 2.15,  0.07,   28.90,  wn24, icc+avx+gsl-wn24 

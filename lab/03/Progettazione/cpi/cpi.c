@@ -36,7 +36,9 @@ int main( int argc, char *argv[])
 
     h = 1.0 / (double) n; //ampiezza intervallo uniforme
 
-   clock_gettime( CLOCK_REALTIME  , &tb); ////////////////////////////////
+    usleep(10000000);
+
+    clock_gettime( CLOCK_REALTIME  , &tb); ////////////////////////////////
 
 //    sum= f1(n); 
     sum= f2(n); 
@@ -45,15 +47,14 @@ int main( int argc, char *argv[])
 
    pi = 4 * h * sum;
 
-   tnp = (double) ( tb.tv_sec  - ta.tv_sec )
+    tnp = (double) ( tb.tv_sec  - ta.tv_sec )
        + (double) ( tb.tv_nsec - ta.tv_nsec )/ BILLION; // tempo non parallelo
 
     tp = (double) ( tc.tv_sec  - tb.tv_sec )
        + (double) ( tc.tv_nsec - tb.tv_nsec )/ BILLION;
 
     fprintf(stderr,"#Inter       error     tp       tnp     tp1+tnp        hostname \n");
-    fprintf(stdout," %ld,  %.8e,  %.5f,  %.5f, %.5f, %s \n",
-                n,  fabs(pi-PI), tp, tnp,  tnp+tp, hostname);
+    fprintf(stdout," %ld,  %.8e,  %.5f,  %.5f, %.5f, %s \n",n,  fabs(pi-PI), tp, tnp,  tnp+tp, hostname);
 
     return 0;
 }

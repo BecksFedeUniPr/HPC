@@ -20,5 +20,7 @@ fi
 
 nvcc -O2  cuda_heat.cu -o cuda_heat
 
+./cuda_heat -x 32 -y 32  -c 2048 -r 256  -s  1000 1> heatmap.txt  2> cuda_heat.csv
+./cuda_heat -x 32 -y 32  -c 1024 -r 512  -s  1000 1> heatmap.txt  2> cuda_heat.csv
 ./cuda_heat -x 32 -y 32  -c 1024 -r 1024  -s 1000 1> heatmap.txt  2> cuda_heat.csv
-
+./cuda_heat -x 32 -y 32  -c 2048 -r 2048  -s 1000 1> heatmap.txt  2> cuda_heat.csv

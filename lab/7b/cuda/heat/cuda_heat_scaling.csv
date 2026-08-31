@@ -1,0 +1,24 @@
+# NX=2048, NY=2048,  block_size_x=4, block_size_y=4, grid_size_x=512, grid_size_y=512, MAX_ITER=1000 
+CUDA, 2048, 2048, 4, 4, 512, 512, 1000,  0.762851
+# NX=2048, NY=2048,  block_size_x=8, block_size_y=8, grid_size_x=256, grid_size_y=256, MAX_ITER=1000 
+CUDA, 2048, 2048, 8, 8, 256, 256, 1000,  0.251379
+# NX=2048, NY=2048,  block_size_x=16, block_size_y=16, grid_size_x=128, grid_size_y=128, MAX_ITER=1000 
+CUDA, 2048, 2048, 16, 16, 128, 128, 1000,  0.244452
+# NX=2048, NY=2048,  block_size_x=32, block_size_y=32, grid_size_x=64, grid_size_y=64, MAX_ITER=1000 
+CUDA, 2048, 2048, 32, 32, 64, 64, 1000,  0.255442
+# NX=4096, NY=4096,  block_size_x=4, block_size_y=4, grid_size_x=1024, grid_size_y=1024, MAX_ITER=1000 
+CUDA, 4096, 4096, 4, 4, 1024, 1024, 1000,  2.541318
+# NX=4096, NY=4096,  block_size_x=8, block_size_y=8, grid_size_x=512, grid_size_y=512, MAX_ITER=1000 
+CUDA, 4096, 4096, 8, 8, 512, 512, 1000,  0.958608
+# NX=4096, NY=4096,  block_size_x=16, block_size_y=16, grid_size_x=256, grid_size_y=256, MAX_ITER=1000 
+CUDA, 4096, 4096, 16, 16, 256, 256, 1000,  0.941843
+# NX=4096, NY=4096,  block_size_x=32, block_size_y=32, grid_size_x=128, grid_size_y=128, MAX_ITER=1000 
+CUDA, 4096, 4096, 32, 32, 128, 128, 1000,  1.038130
+# NX=8192, NY=8192,  block_size_x=4, block_size_y=4, grid_size_x=2048, grid_size_y=2048, MAX_ITER=1000 
+CUDA, 8192, 8192, 4, 4, 2048, 2048, 1000,  10.165492
+# NX=8192, NY=8192,  block_size_x=8, block_size_y=8, grid_size_x=1024, grid_size_y=1024, MAX_ITER=1000 
+CUDA, 8192, 8192, 8, 8, 1024, 1024, 1000,  3.752685
+# NX=8192, NY=8192,  block_size_x=16, block_size_y=16, grid_size_x=512, grid_size_y=512, MAX_ITER=1000 
+CUDA, 8192, 8192, 16, 16, 512, 512, 1000,  3.649488
+# NX=8192, NY=8192,  block_size_x=32, block_size_y=32, grid_size_x=256, grid_size_y=256, MAX_ITER=1000 
+CUDA, 8192, 8192, 32, 32, 256, 256, 1000,  4.029333

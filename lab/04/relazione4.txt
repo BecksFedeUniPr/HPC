@@ -27,10 +27,34 @@ Ambiente HPC (OS)
 CentOS Linux release 7.9.2009 (Core)
 
 Relazione 1: 
-I risultati per CPU e GPU si trovano nella relazione 1
+Analisi del Nodo CPU
+
+Per estrarre le caratteristiche del nodo di calcolo della CPU 
+è stato eseguot lsCPU.slurm. viene allocato il nodo wn99
+Dall’output del comando lsCPU si deducono le seguenti specifiche hardware:
+Modello CPU: AMD EPYC 7282 16-Core Processor. 
+Architettura: x86_64
+Layout Core/Socket: due socket , 16 socket ciascuno. quindi con 32 core.
+Frequenza di Clock:
+minima 1500.00 MHz
+massima 2800.00 MHz (2.8 GHz)
+Architettura di Memoria Numa
+ node0 gestisce i core 0-15 , mentre il node1 gestisce i core 16-31
+
+
+Flops =  Frequenza \ Instruction/Cycle (IPC)
+
+presente il supporto alle istruzioni avx2 effettuando 2 FMA.
+che è un operazioni che permette di effettuare una moltiplicazione ed un'addizione per ciclo di clock su su vettori da 8 elementi FP32 (256 bit / 32 bit):
+Utilizzando la frequenza massima di 2.8 GHz:
+
+Prestazioni di picco per core = 2.8  GHz *  16 = 44.8  GFLOPS
+
+Moltiplicando per la totalità dei core del nodo 32 core attivi
+
+Prestazioni di picco dell'intero nodo = 44.8  GFLOPS \ 32 = 1.433 TFLOPS
 
 Relazione 2
-
 
 lab/04/MatrixMul/matrimul.png
 
@@ -43,10 +67,9 @@ Questo viene spiegato dal fatto che le GPU hanno migliaia di core (CUDA cores ) 
 matriciale è adattato  a questa architettura poichè il calcolo della matrice risultante è indipendente dagli altri
 Il confronto con la GPU nel PC locale non è possibile poichè non dispone di una GPU nvidia , è stato quindi necessario usare l'HPC d'ateneo
 
-
 Network
 
-[federico.becchi@ui01 ~]$ sh band_lat.sh
+[federico.becchi@ui01 ~]$ sbatch band_lat.sh
 
 ho aggiunto queste due righe:
 
@@ -59,21 +82,24 @@ registrazione delle chiavi ssh nei rispettivi known_hosts altrimenti mpirun fall
 
 esegue un test di bandwith attraverso mpirun
 
-intra-nodo e inter-nodo
+Latenza di rete 
+Il benchmark del tempo di round-trip per messaggi a payload:
+SHM
+Canale intra-nodo: quando i due processi MPI cooperano sullo stesso nodo (sia sul PC locale sia sul nodo del cluster), i
+ dati non transitano su una rete fisica ma vengono mappati in RAM dal sistema operativo. 
 
-Risultati pc
-lab/04/network/PC/band.png
-lab/04/network/PC/lat.png
+file Netowork/PC+Cluster/lat.png
 
-Risultati Cluster
+Larghezza di banda
 
-viene eseguito band_lat.slurm sul cluster
-sbatch band_lat.slum
+Al crescere del payload, l’efficienza della trasmissione aumenta.
+ In configurazione a memoria condivisa (SHM), 
+le curve stimate rispecchiano le ottime velocità d
+i trasferimento interne dei rispettivi bus di memoria RAM.
+Per quanto riguarda la comunicazione il cluster d'ateneo rimane stabile nella larghezza di banda. 
+mentre la rete simulata interna al pc è instabile.
 
-lab/04/network/Cluster/band.png
-lab/04/network/Cluster/lat.png
-
-Considerazioni
+file Network PC + Cluster lat.png
 
 Sul cluster i test inter-nodo vengono eseguiti attraverso Omnipath quindi ci si aspettano i risultati di 
 latenza e larghezza di banda più veloci rispetto al PC , in cui la rete cluster viene simulata attraverso due container docker

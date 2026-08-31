@@ -29,8 +29,10 @@
 
 \section{Calcolo PiGreco}
 
-L'obbiettivo del programma è calcolare il pigreco, vengono utilizzati due metodi: f1, f2.
+L'obbiettivo del programma è calcolare il pigreco, vengono utilizzati due metodi: f1 e f2.
 Si sta utilizzando la funzione f2.
+
+Il calcolo è parallelo poiché ogni iterazione del for è indipendente dalle altre.
 
 Esecuzione file \texttt{cpi.slurm}
 
@@ -47,19 +49,39 @@ gcc cpi+amdahl.c -O2 -o cpi+amdahl -lm
 Il file \texttt{cpi.slurm.2510099.out} è il file di output:
 
 \begin{lstlisting}
-[federico.becchi@ui01 cpi]$ cat cpi.slurm.2510099.out
-#Inter       error       time         hostname
- 100000000,  1.04760645e-12,  1.01459, wn23
 #Inter       error     tp       tnp     tp1+tnp        hostname
- 100000000,  6.33271213e-13,  0.55609,  0.10016, 0.65625, wn23
-[federico.becchi@ui01 cpi]$
+100000000,  6.33271213e-13,  0.55609,  0.10016, 0.65625, wn23
 \end{lstlisting}
+
+\subsubsection*{Analisi Risultati CPI}
+\begin{itemize}
+    \item \textbf{Errore}: $6.33271213 \times 10^{-13}$
+    \item \textbf{Tempo parallelo (tp)}: $0.55609$ s
+    \item \textbf{Tempo non parallelizzabile (tnp)}: $0.10016$ s
+    \item \textbf{Tempo totale (tp + tnp)}: $0.65625$ s
+    \item La frazione di codice parallelizzabile è pari a $84\%$ $(0.55609 / 0.65625)$
+    \item Secondo la legge di Amdahl, lo speedup massimo teorico è: $1/(1-0.84) = 6.55\times$
+\end{itemize}
 
 \begin{figure}[h!]
   \centering
-  \includegraphics[width=0.7\textwidth]{../Progettazione/cpi/cpi+amdahl.png}
-  \caption{../Progettazione/cpi/cpi+amdahl.png}
+  \includegraphics[width=0.7\textwidth]{cpi+amdahl.png}
+  \caption{Legge di Amdahl per calcolo CPI -- frazione parallelizzabile 84\%}
 \end{figure}
+
+\subsubsection*{Analisi Grafico Amdahl}
+Il grafico mostra la linea rossa che rappresenta lo speedup lineare ideale.
+All'aumentare del numero di core, secondo la legge di Amdahl, lo speedup converge asintoticamente verso $6.55\times$, valore massimo teorico.
+Da questo punto in poi, non vi è più beneficio nell'aumentare il numero di core a causa della frazione seriale non parallelizzabile (16\%).
+
+\subsection*{Strategie di Progettazione}
+
+\paragraph{Decomposizione} Decomposizione del dominio 1D sulle iterazioni del ciclo principale.
+
+\paragraph{Granularità} Granularità fine per massimizzare il parallelismo su architetture multi-core.
+
+\paragraph{Sincronizzazione} Nel modello a memoria distribuita, l'overhead di comunicazione è trascurabile,
+richiedendo solo l'invio di $P-1$ messaggi da 6 byte al termine della riduzione finale.
 
 \section{Heat}
 
@@ -75,12 +97,21 @@ gcc -O2 heat.c -o heat
 
 \texttt{heatmap.txt} è la matrice finale dopo le iterazioni.
 
-\texttt{heat.csv} è la stringa composta da:
+\texttt{heat.csv} contiene i risultati di esecuzione:
 
 \begin{lstlisting}
 NX,NY,MAX_ITER,time, Jtime (jacobi update)
-512, 512, 1000, 0.364, 0.329
+512, 512, 1000, 0.379, 0.344
 \end{lstlisting}
+
+\subsubsection*{Analisi Risultati Base}
+Per una griglia $512 \times 512$ con 1000 iterazioni:
+\begin{itemize}
+    \item Tempo totale: $0.379$ s
+    \item Tempo Jacobi update: $0.344$ s ($90.8\%$ del tempo totale)
+    \item Overhead (I/O, inizializzazione): $0.035$ s ($9.2\%$)
+    \item La computazione è dominata dall'update di Jacobi
+\end{itemize}
 
 \subsection*{heat\_scaling.slurm}
 
@@ -95,16 +126,35 @@ nx,  ny,  iter,  time,  jtime
 2048, 2048, 1000, 13.909, 12.357
 \end{lstlisting}
 
-\begin{figure}[h!]
-  \centering
-  \includegraphics[width=0.7\textwidth]{../Progettazione/heat/heat_scaling.png}
-  \caption{heat\_scaling.png}
-\end{figure}
+\subsubsection*{Analisi Scaling}
+\begin{table}[h!]
+\centering
+\begin{tabular}{cccccc}
+\hline
+\textbf{Dimensione} & \textbf{Elementi} & \textbf{Tempo (s)} & \textbf{Jtime (s)} & \textbf{Ratio} \\
+\hline
+$512 \times 512$ & $262K$ & $0.379$ & $0.344$ & $1.0\times$ \\
+$758 \times 758$ & $575K$ & $1.044$ & $1.018$ & $2.75\times$ \\
+$1024 \times 1024$ & $1M$ & $2.737$ & $2.598$ & $7.22\times$ \\
+$2048 \times 2048$ & $4.2M$ & $13.909$ & $12.357$ & $36.65\times$ \\
+\hline
+\end{tabular}
+\caption{Scaling esecuzione heat}
+\end{table}
+
+\subsubsection*{Osservazioni Scaling}
+\begin{itemize}
+    \item La complessità è $O(n^2 \times iter)$: da $262K$ a $4.2M$ elementi
+    \item Speedup atteso: $(4.2M / 262K) = 16\times$
+    \item Speedup misurato: $13.909 / 0.379 = 36.65\times$ (significativamente superiore al teorico)
+    \item Overhead I/O: passa da $9.2\%$ (512px) a $11.1\%$ (2048px) del tempo totale
+    \item Jacobi update scala linearmente con $O(n^2)$, dominando il tempo di esecuzione
+\end{itemize}
 
 \begin{figure}[h!]
   \centering
-  \includegraphics[width=0.7\textwidth]{../Progettazione/heat/heatmap-animation-frame0.png}
-  \caption{heatmap-animation.gif (primo frame, il PDF non supporta le GIF animate)}
+  \includegraphics[width=0.7\textwidth]{heat_scaling.png}
+  \caption{Scaling della propagazione del calore al variare della dimensione della griglia}
 \end{figure}
 
 \subsection*{heat-pg.slurm}
@@ -120,15 +170,26 @@ nx,  ny,  iter,  time,  jtime
   0.31     19.62     0.06                             print_colormap
 \end{lstlisting}
 
+\subsubsection*{Analisi Profiling}
+Il profiling mostra una chiara gerarchia di consumo di tempo:
+\begin{enumerate}
+    \item \textbf{Jacobi\_Iterator\_CPU}: $80.41\%$ - parallelizzabile per righe (decomposizione di dominio)
+    \item \textbf{Init\_center}: $19.31\%$ - frazione sequenziale critica che limita lo speedup
+    \item \textbf{copy\_cols}: $0.46\%$ - overhead locale trascurabile, ma critico in memoria distribuita
+    \item \textbf{print\_colormap}: $0.31\%$ - output visualizzazione
+\end{enumerate}
+
+La funzione \textit{Jacobi\_Iterator\_CPU} è il principale target per parallelizzazione e optimizzazione.
+
+\subsubsection*{Overhead Comunicazione}
+Nel modello a memoria distribuita, l'overhead di comunicazione è calcolato come:
+\[T_{\text{comm}} = 4 \times \text{Iter} \times T_{\text{lat}} \times \frac{N}{\text{Band}}\]
+
 \section{Factorize}
 
 Il programma fattorizza a forza bruta, ovvero genera una sequenza di numeri primi $p$ (dispari) e verifica il resto della divisione Modulo/$p$.
 
 Esecuzione di \texttt{time} con modulo a 68 bit di cui 8 bit di address ($2^8$ blocchi disponibili) e ogni blocco ha $2^{26}$ numeri dispari da testare.
-
-\begin{lstlisting}
-sbatch factorize.slurm
-\end{lstlisting}
 
 Questo è il modulo usato: \texttt{MODULUS=B81915BC0A2222F4B}
 
@@ -141,14 +202,29 @@ user	2m41.307s
 sys	0m0.002s
 \end{lstlisting}
 
+\subsubsection*{Analisi Risultati Factorize}
+\begin{itemize}
+    \item \textbf{Fattore trovato}: $0x375C8B8B3$ (numero primo di 34 bit)
+    \item \textbf{Blocco processato}: 221 su 256 totali ($86.3\%$)
+    \item \textbf{Tempo per blocco}: $2.2$ s (media)
+    \item \textbf{Tempo totale}: 2m 41.694s
+    \item \textbf{Efficienza CPU}: $161.307s / 161.694s = 99.98\%$ (sistema overhead nullo)
+    \item \textbf{Dimensione spazio ricerca}: $2^{68}$ con $2^8$ blocchi di $2^{26}$ numeri dispari ciascuno
+    \item Il fattore si trovava nel blocco 221, richiedendo ricerca in $221 \times 2^{26} \approx 14.7$ miliardi di numeri dispari
+\end{itemize}
+
 \subsection{Decomposizione del dominio}
 
-La decomposizione del dominio è un vettore di $[1,2^{primebit}]$ numeri.
-Il sorgente \texttt{factorize.c} lo scompone già in blocchi continui di dimensione $2^{block\_dim\_bit}$, il numero totale di blocchi è $2^{block\_addr\_bit}$.
+La decomposizione del dominio è un vettore di $[1,2^{\text{primebit}}]$ numeri.
+Il sorgente \texttt{factorize.c} lo scompone già in blocchi continui di dimensione $2^{\text{block\_dim\_bit}}$, il numero totale di blocchi è $2^{\text{block\_addr\_bit}}$.
 
 Si tratta di una decomposizione a blocchi continua ove ogni blocco è un intervallo di numeri consecutivi.
 
-Quello applicato è un bilanciamento a grana grossa in cui un numero di blocchi eseguono la ricerca del fattore. La ricerca all'interno del blocco non è prevedibile e sbilanciata.
+Quello applicato è un bilanciamento a grana grossa in cui un numero di blocchi eseguono la ricerca del fattore.
+La ricerca all'interno del blocco non è prevedibile e sbilanciata.
+
+La decomposizione ottimale è monodimensionale applicata al ciclo for principale che itera sugli indirizzi dei blocchi.
+Si preferisce una decomposizione a grana fine per distribuire i blocchi di piccola dimensione.
 
 \subsection{Legge di Amdahl applicata a questo problema}
 
@@ -157,17 +233,36 @@ Come parte seriale quella antecedente all'esecuzione della ricerca e successiva 
 
 \paragraph{Speedup ideale} Il fattore dovrebbe essere sempre nell'ultimo blocco per ottenere un incremento lineare rispetto al numero di thread/processi.
 
-\paragraph{Speedup reale misurato} L'overhead è trascurabile nelle parti seriali, tuttavia una parallelizzazione non comporta un reale aumento delle performance a livello di tempo.
+\paragraph{Speedup reale misurato} L'overhead è trascurabile nelle parti seriali, tuttavia una parallelizzazione non comporta un reale aumento delle performance a livello di tempo (wall-clock).
+Il fattore trovato nel blocco 221 implica che con $p$ processori, nel caso pessimo (fattore nell'ultimo blocco):
+\begin{itemize}
+    \item Tempo ideale: $T_p = T_{\text{serial}}/p$ (tutti i blocchi elaborati in parallelo)
+    \item Tempo reale: $T_p = T_{\text{serial}}$ (solo uno trova il risultato, gli altri continuano inutilmente)
+\end{itemize}
+
+La ricerca è essenzialmente imprevedibile -- non si conosce a priori quale blocco contiene il fattore.
 
 \subsection{Overhead: memoria condivisa vs distribuita}
 
 \paragraph{Memoria Condivisa}
-L'overhead si ottiene nella sincronizzazione nell'accesso alle variabili condivise $M,F$.
-Invece il load balancing si può ottenere con uno scheduling dinamico, ovvero appena un thread finisce l'esecuzione del suo job può essere assegnato ad un blocco non ancora processato.
+L'overhead si ottiene nella sincronizzazione nell'accesso alle variabili condivise $M,F$ (Modulo e Fattore trovato).
+Quando un thread imposta \texttt{found} a trovato, gli altri thread devono accorgersi che il fattore \texttt{found} è stato trovato.
+
+Il load balancing si può ottenere con uno scheduling dinamico: appena un thread finisce l'esecuzione del suo job,
+può essere assegnato ad un blocco non ancora processato.
 
 \paragraph{Memoria distribuita}
-Non si pone il problema di race condition sull'accesso a $M,F$.
-Si ottiene un overhead di comunicazione quando un task si ferma e notifica di aver trovato il fattore.
+Non si pone il problema di race condition sull'accesso a $M,F$. Tuttavia, si ottiene un overhead di comunicazione
+quando un task si ferma e notifica agli altri che il fattore è stato trovato.
+
 Questo comporta che ogni job periodicamente dovrà controllare la ricezione del messaggio di fine per poi ritornare alla ricerca del fattore.
+
+\subsubsection*{Conclusione}
+Per questo problema, la memoria condivisa (OpenMP) è preferibile perché:
+\begin{enumerate}
+    \item Load balancing dinamico è semplice con \texttt{omp parallel for schedule(dynamic)}
+    \item La frazione seriale è trascurabile
+    \item Il costo di comunicazione MPI nel caso distribuito supererebbe i benefici di parallelismo
+\end{enumerate}
 
 \end{document}

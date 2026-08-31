@@ -24,6 +24,7 @@ nvcc cuda_cpi_shared.cu -o cuda_cpi_shared
 #nblocks=10240
 N=1000000000
 
+
 rm cuda_cpi_shared.csv cuda_cpi_global.csv
 
 for threadsPerBlock in 128 256 512 1024
@@ -31,4 +32,5 @@ do
  nblocks=$((N/threadsPerBlock))
 ./cuda_cpi_shared     -b $nblocks -t $threadsPerBlock 2>> cuda_cpi_shared.csv
 ./cuda_cpi_global     -b $nblocks -t $threadsPerBlock 2>> cuda_cpi_global.csv
-done
+done 
+

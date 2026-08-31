@@ -1,7 +1,0 @@
-module
-#SLURM_JOB_NODELIST   : wn41
-#CUDA_VISIBLE_DEVICES : 0
-#intervals blocks pi error wtime(s) mtime(s) ktime(s) 
-CUDA, 10485760, 10240, 1024, 3.1415925026, 1.5099579898e-07, 0.1032,  0.0235, 0.0795 
-#intervals blocks pi error wtime(s) mtime(s) ktime(s) 
-CUDA, 10485760, 10240, 1024, 3.1415925026, 1.5099579898e-07, 0.0293,  0.0001, 0.0292 

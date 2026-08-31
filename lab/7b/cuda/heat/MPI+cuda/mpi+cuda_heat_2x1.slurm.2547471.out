@@ -1,0 +1,15 @@
+#SLURM_JOB_NODELIST   : wn[41-42]
+#CUDA_VISIBLE_DEVICES : 0
+# Elenco ordinato rank -> host
+# visione rank 0 -> host 0 wn41
+# visione rank 0 -> host 1 wn42
+#rank 1 -> colore 1
+#rank 0 -> colore 0
+# Sono host wn41, rank 0: vedo 1 GPU, rank nel nodo 0
+# Sono host wn42, rank 1: vedo 1 GPU, rank nel nodo 0
+Host: wn41 Rank=0 RankNode=0 Device= 0 (Tesla P100-PCIE-12GB)  ECC=Enabled   Free = 12510167040, Total = 12778733568
+Host: wn42 Rank=1 RankNode=0 Device= 0 (Tesla P100-PCIE-12GB)  ECC=Enabled   Free = 12510167040, Total = 12778733568
+#Rank 1:  MPI: 0.006180 mS, copysend: 0.002049 mS, global: 0.063859 mS 
+#Global time includes: copy_send<<<>>>, cudaMemcpyDeviceToHost, MPI, cudaMemcpyHostToDevice  
+#Rank 0:  MPI: 0.006319 mS, copysend: 0.002105 mS, global: 0.064706 mS 
+#Global time includes: copy_send<<<>>>, cudaMemcpyDeviceToHost, MPI, cudaMemcpyHostToDevice  

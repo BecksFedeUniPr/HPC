@@ -16,7 +16,7 @@ print (df8)
 
 #plt.subplot(2,1,1)
 
-plt.title('CUDA "HEAT scaling" - Federico Becchi 28/03/25')
+plt.title('CUDA "HEAT scaling" - Federico Becchi 28/03/26')
 
 plt.grid()
 plt.xlabel('Block_size')

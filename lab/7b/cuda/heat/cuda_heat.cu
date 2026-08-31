@@ -38,7 +38,6 @@ void copy_rows(float * __restrict h_T, const int NX, const int NY);   // periodi
 void copy_cols(float * __restrict h_T, const int NX, const int NY);   // periodic boundary conditions
 void print_colormap(float * __restrict h_T);                          // 
 
-
 /********/
 /* MAIN */
 /********/
@@ -46,10 +45,10 @@ int main(int argc, char **argv)
 {
 
   struct timespec t1, t2;
-  double wtime; 
+  double wtime;
 
   options(argc, argv);         /* optarg management */
-  fprintf (stderr,"# NX=%d, NY=%d,  block_size_x=%d, block_size_y=%d, grid_size_x=%d, grid_size_y=%d, MAX_ITER=%d \n", \\
+  fprintf (stderr,"# NX=%d, NY=%d,  block_size_x=%d, block_size_y=%d, grid_size_x=%d, grid_size_y=%d, MAX_ITER=%d \n",
                NX, NY, block_size_x, block_size_y, iDivUp(NX, block_size_x), iDivUp(NY, block_size_y), MAX_ITER);
 
     // --- CPU temperature distributions
@@ -99,8 +98,7 @@ int main(int argc, char **argv)
     // --- Copy result from device to host
     cudaMemcpy(h_T_GPU_result, d_T, NX * NY * sizeof(float), cudaMemcpyDeviceToHost);
 
-    fprintf(stderr,"CUDA, %d, %d, %d, %d, %d, %d, %d,  %f\n",\\
-       NX, NY, block_size_x, block_size_y,  iDivUp(NX, block_size_x), iDivUp(NY, block_size_y),  MAX_ITER, wtime);
+    fprintf(stderr,"CUDA, %d, %d, %d, %d, %d, %d, %d,  %f\n",NX, NY, block_size_x, block_size_y,  iDivUp(NX, block_size_x), iDivUp(NY, block_size_y),  MAX_ITER, wtime);
 
     print_colormap(h_T_GPU_result);
 
@@ -118,7 +116,6 @@ int main(int argc, char **argv)
 void Jacobi_Iterator_CPU(float * __restrict T, float * __restrict T_new, const int NX, const int NY)
 {
 int i,j;
-
         // --- Only update "interior" (not boundary) node points
         for(j=1; j<NY-1; j++)
             for(i=1; i<NX-1; i++) {
@@ -148,7 +145,6 @@ __global__ void copy_constant(float * __restrict__ T, const float * __restrict__
     if (i==(NX-1))      T[NX*j+(NX-1)]=T[(NX*j)+1];    // copia seconda colonna nell'ultima
 }
 
-
 /***********************************/
 /* JACOBI ITERATION FUNCTION - GPU */
 /***********************************/
@@ -161,6 +157,7 @@ __global__ void Jacobi_Iterator_GPU(const float * __restrict__ T_old, float * __
     int right=i+1;
     int up=j+1;
     int down=j-1;
+    
     if (left<0) left=0;
     if (right>=gridDim.x*blockDim.x) right--;
     if (down<0) down=0;
@@ -175,7 +172,6 @@ __global__ void Jacobi_Iterator_GPU(const float * __restrict__ T_old, float * __
     /// Update
     T_new[P] = 0.25 * (T_old[E] + T_old[W] + T_old[N] + T_old[S]);
 }
-
 
 /********************************/
 /* TEMPERATURE INITIALIZATION : */
@@ -195,14 +191,12 @@ void Init_center(float * __restrict h_T, const int NX, const int NY)
               h_T[NX*j + i] = 1.0;
 }
 
-
 /********************************/
 /* TEMPERATURE INITIALIZATION : */
 /* bordo sinistro               */
 /********************************/
 void Init_left(float * __restrict h_T, const int NX, const int NY)
 {
-
     int i,j;
     int startx=1;
     int endx=2;
@@ -220,7 +214,6 @@ void Init_left(float * __restrict h_T, const int NX, const int NY)
 /********************************/
 void Init_top(float * __restrict h_T, const int NX, const int NY)
 {
-
     int i;
     int startx=0;
     int endx=NX-1;
@@ -242,10 +235,8 @@ int i;
   for (i = 1; i < NY-1; ++i) {
     h_T[NX*i+0]    = h_T[NX*i+NX-2];
     h_T[NX*i+NX-1] = h_T[NX*i+1];
+    }
   }
-}
-
-
 
 /********************************/
 /* Periodic boundary conditions */
@@ -257,9 +248,6 @@ void copy_rows (float * __restrict h_T, const int NX, const int NY)
    memcpy(&(h_T[NX*0])      ,&(h_T[NX*(NY-2)]), NX*sizeof(float) );
    memcpy(&(h_T[NX*(NY-1)]) ,&(h_T[NX*1]),      NX*sizeof(float) );
 }
-
-
-
 
 /******************************************/
 /* print color map                        */
@@ -276,7 +264,6 @@ void print_colormap(float * __restrict h_T)
         printf("\n");
         }
 }
-
 
 /******************************************/
 /* options management                     */
@@ -296,5 +283,3 @@ void options(int argc, char * argv[]) {
         }
     }
 }
-
-

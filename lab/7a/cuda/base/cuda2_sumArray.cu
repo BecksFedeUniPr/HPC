@@ -6,7 +6,7 @@ infine l'array C viene trasferito da device a  host (cudaMemcpyDeviceToHost)   \
 
 #include <stdio.h> 
 
-__global__ void sommaarray(float *A, float *B, float *C) // viene eseguita 
+__global__ void sommaarray(float *A, float *B, float *C)
 {
  *(C+threadIdx.x) = *(A+threadIdx.x) + *(B+threadIdx.x);
 }
@@ -40,10 +40,9 @@ printf(DESCRIZIONE);
  for(i=0; i<N; i++) printf("%.1f ", B[i]);
  printf("\n");
 
- // SPEDIZIONE HOST DEVICE , A a A_D 
  cudaMemcpy(A_d, A, size*N, cudaMemcpyHostToDevice); 
  cudaMemcpy(B_d, B, size*N, cudaMemcpyHostToDevice); 
- dim3 DimGrid(2,1); 
+ dim3 DimGrid(1,1); 
  dim3 DimBlock(N,1,1); 
 
 printf ("sommaarray<<<DimGrid,DimBlock>>> \n");

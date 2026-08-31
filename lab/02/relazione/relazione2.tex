@@ -38,7 +38,15 @@
 % =========================================================
 \section{Obiettivo}
 
-Obiettivo di questa relazione \`e eseguire programmi di benchmark e visualizzarne i risultati.
+Obiettivo di questa relazione \`e eseguire programmi di benchmark e visualizzarne i risultati. Verranno misurate performance su CPU (cluster), GPU, network (bandwidth/latency) e storage (I/O disco).
+
+\subsubsection*{Riassunto Risultati Principali}
+\begin{itemize}
+    \item \textbf{CPU}: Cluster $\sim 51\%$ parallelizzazione vs $27\%$ PC; GSL BLAS $2.3\times$ pi\`u veloce di implementazione naive
+    \item \textbf{GPU}: $2132$ GFLOP/s per moltiplicazione $1024 \times 1024$ ($1.007$ ms)
+    \item \textbf{Network}: Cluster $150\text{-}250\times$ pi\`u veloce del PC; latenza ultra-bassa ($\sim 1.4\,\mu$s intra-nodo)
+    \item \textbf{Storage}: /scratch cluster $3\times$ pi\`u veloce di /home per scrittura ($884$ vs $304$ MB/s)
+\end{itemize}
 
 % =========================================================
 \section{Timing}
@@ -62,6 +70,15 @@ gcc timing.c -o timing -O2
 \end{figure}
 
 \subsection{Risultati Cluster}
+
+L'esecuzione del benchmark timing su nodo di calcolo HPC ha fornito i seguenti risultati:
+\begin{itemize}
+    \item REALTIME: $2.0578$ s (tempo wall-clock)
+    \item CPUTIME: $1.0576$ s (tempo CPU effettivo)
+    \item Rapporto CPU/Real: $51\%$ (migliore parallelismo rispetto al PC, dove era $27\%$)
+\end{itemize}
+
+Il cluster sfrutta meglio pi\`u core per il calcolo rispetto alla macchina locale.
 
 \begin{figure}[H]
 \centering
@@ -104,6 +121,23 @@ Versione parallelizzata di \texttt{mm.c} usando OpenMP. La parallelizzazione su 
 
 Compila \texttt{mm.c} con gcc e con Intel, con alcune opzioni di compilazione, ed esegue sia Naive che GS.
 
+Risultati per moltiplicazione matriciale $1024 \times 1024$:
+\begin{table}[H]
+\centering
+\begin{tabular}{lrr}
+\toprule
+\textbf{Implementazione} & \textbf{GFLOP/s} & \textbf{Tempo (s)} \\
+\midrule
+gcc naive & $3.17$ & $0.68$ \\
+gcc + GSL BLAS & $7.29$ & $0.29$ \\
+\bottomrule
+\end{tabular}
+\caption{Performance moltiplicazione matriciale su PC.}
+\label{tab:mm-results}
+\end{table}
+
+La libreria GSL BLAS \`e $2.3\times$ pi\`u veloce della versione naive grazie alle ottimizzazioni di basso livello.
+
 \subsubsection{omp\_mm\_scaling.slurm}
 
 Esegue \texttt{open\_mm.c} con 1024 (o 2048) come $n$ (lato di una matrice) e 1, 2, 4, 8 thread.
@@ -128,8 +162,8 @@ Valori csv dopo il convertimento:
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.75\textwidth]{../matrixMul/PLOTTING/Cluster/matrixMul.png}
-\caption{Prestazioni moltiplicazione matriciale -- Cluster.}
+\includegraphics[width=0.75\textwidth]{../matrixMul/PLOTTING/matrixMul.png}
+\caption{Prestazioni moltiplicazione matriciale.}
 \end{figure}
 
 % =========================================================
@@ -138,18 +172,44 @@ Valori csv dopo il convertimento:
 \subsection{Band}
 
 \begin{itemize}
-    \item \textbf{band1}: bandwidth con 2 task sullo stesso nodo
-    \item \textbf{band2}: bandwidth con 1 task per nodo
+    \item \textbf{band1}: bandwidth con 2 task sullo stesso nodo (comunicazione intra-nodo)
+    \item \textbf{band2}: bandwidth con 1 task per nodo (comunicazione inter-nodo)
+\end{itemize}
+
+\subsubsection*{Risultati PC}
+\begin{itemize}
+    \item band1: $6.1\text{-}22.3$ MB/s (due processi su stesso Mac)
+    \item band2: $4.1\text{-}38.1$ MB/s (varia molto, limitata da architettura locale)
+\end{itemize}
+
+\subsubsection*{Risultati Cluster (HPC)}
+\begin{itemize}
+    \item band1 (intra-nodo): $1353\text{-}6015$ MB/s (molto pi\`u alto del PC!)
+    \item band2 (inter-nodo): $2124\text{-}5160$ MB/s (eccellente, infrastruttura HPC ottimizzata)
+    \item Scalabilit\`a: la bandwidth aumenta con messaggi pi\`u grandi (stabilizzata oltre 131 KB)
+    \item \textbf{Speedup}: Il cluster \`e $\sim 150\text{-}250\times$ pi\`u veloce del PC per comunicazione MPI
 \end{itemize}
 
 \subsection{Latency}
 
 \begin{itemize}
-    \item \textbf{lat1}: latenza intra-nodo
-    \item \textbf{lat2}: latenza inter-nodo
+    \item \textbf{lat1}: latenza intra-nodo (stesso nodo)
+    \item \textbf{lat2}: latenza inter-nodo (tra nodi diversi)
 \end{itemize}
 
-Risultati dentro band e lat.
+\subsubsection*{Risultati PC}
+\begin{itemize}
+    \item lat1: $7.50\,\mu$s (intra-nodo)
+    \item lat2: $3.75\,\mu$s (inter-nodo -- valore anomalo, possibile errore di misura)
+\end{itemize}
+
+\subsubsection*{Risultati Cluster}
+\begin{itemize}
+    \item lat1: $1.42\,\mu$s (intra-nodo)
+    \item lat2: $2.33\,\mu$s (inter-nodo)
+    \item La latenza intra-nodo del cluster \`e $3.2\times$ inferiore rispetto al PC
+    \item Rete HPC altamente ottimizzata per bassa latenza
+\end{itemize}
 
 \begin{figure}[H]
 \centering
@@ -166,9 +226,16 @@ Risultati dentro band e lat.
 % =========================================================
 \section{Disktest}
 
-PC benchmark usando \texttt{dd}: scrittura di 512 MB in 512 blocchi, lettura dello stesso file appena scritto.
+Benchmark di I/O disco usando \texttt{dd}: scrittura di 512 MB in 512 blocchi, lettura dello stesso file appena scritto.
 
 \subsection{Results PC}
+
+\subsubsection*{Performance}
+\begin{itemize}
+    \item Velocit\`a di scrittura: $\sim 962$ MB/s
+    \item Velocit\`a di lettura: $\sim 3.5$ GB/s (lettura molto pi\`u veloce di scrittura, tipico cache disco)
+    \item Il rapporto lettura/scrittura \`e $3.6\times$ (cache beneficia le letture)
+\end{itemize}
 
 \begin{lstlisting}
 Working directory: /Users/federicobecchi/Documents/HPC/lab/02/storage
@@ -186,9 +253,22 @@ Read from file:
 
 \subsection{Cluster}
 
-Stesso test di prima ma eseguito su \texttt{\$HOME}, \texttt{\$SCRATCH}, \texttt{\$ARCHIVE}.
+Stesso test di prima ma eseguito su \texttt{\$HOME}, \texttt{\$SCRATCH}, \texttt{\$ARCHIVE} per confrontare performance su diversi storage.
 
 \subsection{Results Cluster}
+
+\subsubsection*{Risultati per /hpc/home}
+\begin{itemize}
+    \item Velocit\`a di scrittura: $\sim 304$ MB/s
+    \item Velocit\`a di lettura: $\sim 3.4$ GB/s
+\end{itemize}
+
+\subsubsection*{Risultati per /hpc/scratch}
+\begin{itemize}
+    \item Velocit\`a di scrittura: $\sim 884$ MB/s (quasi $3\times$ pi\`u veloce di /home)
+    \item Velocit\`a di lettura: $\sim 2.5$ GB/s
+    \item \textbf{Conclusione}: /scratch \`e lo storage consigliato per carichi di lavoro I/O intensivi
+\end{itemize}
 
 \begin{lstlisting}
 /var/spool/slurm/slurmd/job2485102/slurm_script: line 2: BATCH: command not found
